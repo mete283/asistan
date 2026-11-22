@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>API Key - NextMove</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            margin: 0; padding: 0; background: #ffffff; color: #1a1a1a; min-height: 100vh;
+            -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none;
+            transition: background 0.25s, color 0.25s;
+        }
+        body.dark { background: #121212; color: #e8eaed; }
+        input { user-select: text; -webkit-user-select: text; }
+        .header-fixed { position: sticky; top: 0; z-index: 40; background: #ffffff; transition: background 0.25s; }
+        body.dark .header-fixed { background: #121212; }
+        .circle-btn {
+            width: 44px; height: 44px; border-radius: 50%; border: none; background: #f0f1f3; color: #5f6368;
+            display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+        }
+        .circle-btn:active { opacity: 0.8; }
+        body.dark .circle-btn { background: #2c2c2e; color: #e8eaed; }
+        .card { background: #f5f6f8; border-radius: 20px; }
+        body.dark .card { background: #1e1e1e; }
+        .section-label {
+            font-size: 11px; font-weight: 600; color: #9aa0a6;
+            text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; padding-left: 4px;
+        }
+        .ptile {
+            position: relative; padding: 11px 6px; border-radius: 12px; background: #f5f6f8;
+            border: 1.5px solid transparent; font-size: 12.5px; font-weight: 600; color: #3b3b3b;
+            text-align: center; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            transition: opacity 0.22s ease, background 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+        }
+        body.dark .ptile { background: #1e1e1e; color: #e8eaed; }
+        .ptile:active { opacity: 0.85; }
+        .ptile.sel { border-color: #3b82f6; background: rgba(59,130,246,0.1); color: #3b82f6; }
+        body.dark .ptile.sel { background: rgba(59,130,246,0.2); }
+        .ptile.dim { opacity: 0.35; }
+        .ptile.has-key::after {
+            content: ''; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px;
+            border-radius: 50%; background: #22c55e;
+        }
+        .field { transition: opacity 0.2s; }
+        .field.locked { opacity: 0.4; pointer-events: none; }
+        .key-wrap { position: relative; }
+        .key-input {
+            width: 100%; border: none; outline: none; background: #f5f6f8;
+            border-radius: 9999px; padding: 13px 46px 13px 16px; font-size: 15px; font-weight: 500; color: #1a1a1a;
+        }
+        body.dark .key-input { background: #1e1e1e; color: #e8eaed; }
+        .eye-btn {
+            position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+            width: 36px; height: 36px; border-radius: 50%; border: none; background: transparent;
+            color: #9aa0a6; cursor: pointer;
+        }
+        .save-btn {
+            background: #3b82f6; color: #fff; border: none; border-radius: 9999px;
+            padding: 9px 22px; font-size: 13px; font-weight: 600; cursor: pointer; transition: opacity 0.2s;
+        }
+        .save-btn:active { opacity: 0.85; }
+        .save-btn:disabled { opacity: 0.35; pointer-events: none; }
+        .del-btn {
+            background: transparent; border: none; color: #ef4444; font-size: 13px; font-weight: 600;
+            padding: 9px 12px; cursor: pointer;
+        }
+        .toggle {
+            width: 48px; height: 28px; border-radius: 9999px; background: #c5c9d1;
+            position: relative; transition: background 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+            flex-shrink: 0; cursor: pointer;
+        }
+        .toggle.on { background: #3b82f6; }
+        .toggle::after {
+            content: ''; position: absolute; width: 22px; height: 22px; border-radius: 50%;
+            background: #fff; top: 3px; left: 3px;
+            transition: transform 0.32s cubic-bezier(0.34, 1.45, 0.64, 1), width 0.18s ease;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.22);
+        }
+        .toggle:active::after { width: 25px; }
+        .toggle.on:active::after { transform: translateX(17px); }
+        .toggle.on::after { transform: translateX(20px); }
+
+        .urow {
+            background: #f5f6f8; border-radius: 16px; padding: 11px 14px;
+            transition: opacity 0.25s ease, background 0.25s ease;
+        }
+        body.dark .urow { background: #1e1e1e; }
+        .urow.off { opacity: 0.42; }
+        .urow.off .toggle, .urow.off .role-arrow-btn { pointer-events: none; }
+
+        .role-arrow-btn {
+            width: 32px; height: 32px; border-radius: 50%; border: none;
+            background: rgba(59,130,246,0.12); color: #3b82f6;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: background 0.2s ease, opacity 0.2s ease;
+        }
+        body.dark .role-arrow-btn { background: rgba(59,130,246,0.2); color: #60a5fa; }
+        .role-arrow-btn:active { opacity: 0.75; }
+        .role-arrow-btn i {
+            font-size: 11px;
+            transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+        }
+        .role-arrow-btn.open i { transform: rotate(180deg); }
+
+        .role-drawer {
+            display: grid; grid-template-rows: 0fr; opacity: 0;
+            transition: grid-template-rows 0.28s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.22s ease, margin-top 0.28s ease;
+            margin-top: 0;
+        }
+        .role-drawer.open {
+            grid-template-rows: 1fr; opacity: 1; margin-top: 10px;
+        }
+        .role-drawer-inner {
+            overflow: hidden; min-height: 0;
+        }
+        .role-opts {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+            padding-top: 8px; border-top: 1px solid rgba(0,0,0,0.06);
+        }
+        body.dark .role-opts { border-top-color: rgba(255,255,255,0.08); }
+        .ropt {
+            border: 1.5px solid transparent; border-radius: 10px; padding: 7px 6px;
+            font-size: 12px; font-weight: 600; text-align: center; cursor: pointer;
+            background: #ffffff; color: #3b3b3b;
+            transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+        }
+        body.dark .ropt { background: #2c2c2e; color: #e8eaed; }
+        .ropt.sel {
+            border-color: #3b82f6; background: rgba(59,130,246,0.12); color: #3b82f6;
+        }
+        body.dark .ropt.sel { background: rgba(59,130,246,0.24); color: #93c5fd; }
+        .ropt.unsupported {
+            opacity: 0.35; pointer-events: none; cursor: default;
+        }
+
+        .used-wrap {
+            display: grid; grid-template-rows: 0fr; opacity: 0;
+            transition: grid-template-rows 0.32s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.25s ease;
+        }
+        .used-wrap.open {
+            grid-template-rows: 1fr; opacity: 1;
+        }
+        .used-wrap-inner { overflow: hidden; min-height: 0; }
+
+        .note { display: flex; gap: 10px; font-size: 12.5px; line-height: 1.5; color: #5f6368; }
+        body.dark .note { color: #b0b4ba; }
+        .note i { color: #9aa0a6; margin-top: 3px; font-size: 11px; width: 14px; text-align: center; flex-shrink: 0; }
+
+        #toast {
+            position: fixed; left: 50%; bottom: 32px; transform: translate(-50%, 20px);
+            background: #1a1a1a; color: #fff; padding: 10px 18px; border-radius: 9999px;
+            font-size: 13px; font-weight: 500; opacity: 0; pointer-events: none;
+            transition: opacity 0.2s, transform 0.2s; z-index: 60; max-width: 90%; text-align: center;
+        }
+        body.dark #toast { background: #2c2c2e; }
+        #toast.show { opacity: 1; transform: translate(-50%, 0); }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <header class="header-fixed w-full px-4 pt-4 pb-3 flex items-center">
+        <button type="button" id="backBtn" class="circle-btn" title="Geri">
+            <i class="fa-solid fa-arrow-left"></i>
+        </button>
+        <span class="flex-1 text-left text-[18px] font-semibold ml-3">API Key</span>
+    </header>
+
+    <main class="w-full max-w-lg mx-auto px-4 pb-12 flex flex-col gap-6 pt-2">
+
+        <div>
+            <p class="section-label">Yapay zeka</p>
+            <div id="providerGrid" class="grid grid-cols-3 gap-2"></div>
+            <p id="visionHint" class="text-xs text-[#9aa0a6] mt-2 px-1 hidden"></p>
+        </div>
+
+        <div id="customFields" class="flex flex-col gap-6 hidden">
+            <div class="field" data-f>
+                <p class="section-label">Endpoint URL</p>
+                <input type="text" id="urlInput" class="key-input" style="padding-right:16px" placeholder="https://.../v1" autocomplete="off" autocapitalize="off" spellcheck="false">
+            </div>
+            <div class="field" data-f>
+                <p class="section-label">Model adı (boşsa otomatik)</p>
+                <input type="text" id="modelInput" class="key-input" style="padding-right:16px" placeholder="örn. llama-3.3-70b" autocomplete="off" autocapitalize="off" spellcheck="false">
+            </div>
+        </div>
+
+        <div class="field" data-f>
+            <p class="section-label">Key</p>
+            <div class="key-wrap">
+                <input type="password" id="keyInput" class="key-input" placeholder="API key'ini yapıştır" autocomplete="off" autocapitalize="off" spellcheck="false">
+                <button type="button" class="eye-btn" id="eyeBtn" title="Göster / gizle"><i class="fa-solid fa-eye text-sm"></i></button>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between -mt-2">
+            <button type="button" id="delBtn" class="del-btn" style="visibility:hidden">Key'i sil</button>
+            <button type="button" id="saveBtn" class="save-btn">Kaydet</button>
+        </div>
+
+        <div class="card px-4 py-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-full bg-[#e8eaed] flex items-center justify-center text-[#5f6368] flex-shrink-0" id="multiIcon">
+                    <i class="fa-solid fa-layer-group text-sm"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-[15px] font-medium">Çoklu asistan</p>
+                    <p class="text-xs text-[#9aa0a6]">Birden fazla yapay zekayı aynı anda kullan</p>
+                </div>
+            </div>
+            <div id="multiToggle" class="toggle" role="switch"></div>
+        </div>
+
+        <div id="usedWrap" class="used-wrap">
+            <div class="used-wrap-inner">
+                <div id="usedSection" class="pt-0.5">
+                    <p class="section-label">Kullanılan</p>
+                    <div id="usedList" class="flex flex-col gap-2"></div>
+                    <p class="text-xs text-[#9aa0a6] mt-2 px-1">Ok simgesine dokunarak yapay zekanın yazı, görsel ya da hepsi için çalışmasını seç.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card px-4 py-4 flex flex-col gap-3">
+            <p class="text-[13px] font-semibold">Bilmen gerekenler</p>
+            <div class="note"><i class="fa-solid fa-lock"></i><span>Key yalnızca bu cihazda, tarayıcında saklanır. İstekler doğrudan seçtiğin yapay zekaya gider. Key'ini kimseyle paylaşma.</span></div>
+            <div class="note"><i class="fa-solid fa-coins"></i><span>Kullanım, key'in bağlı olduğu hesabın kotasından düşer. Bazı servisler ücretlidir veya günlük limit koyar.</span></div>
+            <div class="note"><i class="fa-solid fa-image"></i><span>Görsel yükle modu görsel destekleyen model ister. Desteklemeyen yapay zekada Manuel veya Hızlı yaz modunu kullan.</span></div>
+            <div class="note"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Sistem, girdiğin API key'e uygun en hızlı ve çalışan modeli otomatik olarak bulup kullanır.</span></div>
+            <div class="note"><i class="fa-solid fa-plug"></i><span>Özel sağlayıcıda adres OpenAI uyumlu (chat/completions) olmalı. Model adını boş bırakırsan otomatik seçilir.</span></div>
+            <div class="note"><i class="fa-solid fa-triangle-exclamation"></i><span>Bazı servisler tarayıcıdan gelen isteği engelleyebilir. "Bağlantı kurulamadı" hatası alırsan key ve adresi kontrol et ya da başka bir yapay zeka dene.</span></div>
+        </div>
+    </main>
+
+    <div id="toast"></div>
+
+    <script>
+        var PROVIDERS = {
+            gemini: { name: 'Gemini', short: 'Gemini', ph: 'AIza...', models: [
+                { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash Lite', vision: true },
+                { id: 'gemini-3.6-flash', label: 'Gemini 3.6 Flash', vision: true },
+                { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash', vision: true } ] },
+            openai: { name: 'ChatGPT (OpenAI)', short: 'ChatGPT', ph: 'sk-...', url: 'https://api.openai.com/v1/chat/completions', models: [
+                { id: 'gpt-4o-mini', label: 'GPT-4o mini', vision: true },
+                { id: 'gpt-4o', label: 'GPT-4o', vision: true },
+                { id: 'gpt-4.1-mini', label: 'GPT-4.1 mini', vision: true } ] },
+            anthropic: { name: 'Claude (Anthropic)', short: 'Claude', ph: 'sk-ant-...', models: [
+                { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5', vision: true },
+                { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5', vision: true },
+                { id: 'claude-opus-5-5', label: 'Claude Opus 5.5', vision: true } ] },
+            groq: { name: 'Groq', short: 'Groq', ph: 'gsk_...', url: 'https://api.groq.com/openai/v1/chat/completions', models: [
+                { id: 'meta-llama/llama-4-scout-17b-16e-instruct', label: 'Llama 4 Scout', vision: true },
+                { id: 'llama-3.3-70b-versatile', label: 'Llama 3.3 70B', vision: false },
+                { id: 'llama-3.1-8b-instant', label: 'Llama 3.1 8B', vision: false } ] },
+            deepseek: { name: 'DeepSeek', short: 'DeepSeek', ph: 'sk-...', url: 'https://api.deepseek.com/chat/completions', models: [
+                { id: 'deepseek-chat', label: 'DeepSeek Chat', vision: false } ] },
+            mistral: { name: 'Mistral', short: 'Mistral', ph: 'API key', url: 'https://api.mistral.ai/v1/chat/completions', models: [
+                { id: 'mistral-small-latest', label: 'Mistral Small', vision: true },
+                { id: 'mistral-large-latest', label: 'Mistral Large', vision: true } ] },
+            xai: { name: 'Grok (xAI)', short: 'Grok', ph: 'xai-...', url: 'https://api.x.ai/v1/chat/completions', models: [
+                { id: 'grok-4', label: 'Grok 4', vision: true },
+                { id: 'grok-3-mini', label: 'Grok 3 mini', vision: false } ] },
+            openrouter: { name: 'OpenRouter', short: 'OpenRouter', ph: 'sk-or-...', url: 'https://openrouter.ai/api/v1/chat/completions', models: [
+                { id: 'openai/gpt-4o-mini', label: 'GPT-4o mini', vision: true },
+                { id: 'google/gemini-2.5-flash', label: 'Gemini 2.5 Flash', vision: true },
+                { id: 'meta-llama/llama-3.3-70b-instruct', label: 'Llama 3.3 70B', vision: false } ] },
+            cerebras: { name: 'Cerebras', short: 'Cerebras', ph: 'csk-...', url: 'https://api.cerebras.ai/v1/chat/completions', models: [
+                { id: 'llama-3.3-70b', label: 'Llama 3.3 70B', vision: false },
+                { id: 'llama3.1-8b', label: 'Llama 3.1 8B', vision: false } ] },
+            together: { name: 'Together AI', short: 'Together', ph: 'API key', url: 'https://api.together.xyz/v1/chat/completions', models: [
+                { id: 'meta-llama/Llama-4-Scout-17B-16E-Instruct', label: 'Llama 4 Scout', vision: true },
+                { id: 'meta-llama/Llama-3.3-70B-Instruct-Turbo', label: 'Llama 3.3 70B Turbo', vision: false } ] },
+            fireworks: { name: 'Fireworks AI', short: 'Fireworks', ph: 'fw_...', url: 'https://api.fireworks.ai/inference/v1/chat/completions', models: [
+                { id: 'accounts/fireworks/models/llama4-scout-instruct-basic', label: 'Llama 4 Scout', vision: true },
+                { id: 'accounts/fireworks/models/llama-v3p3-70b-instruct', label: 'Llama 3.3 70B', vision: false } ] },
+            cohere: { name: 'Cohere', short: 'Cohere', ph: 'API key', url: 'https://api.cohere.ai/compatibility/v1/chat/completions', noJson: true, models: [
+                { id: 'command-a-03-2025', label: 'Command A', vision: false },
+                { id: 'command-r-plus', label: 'Command R+', vision: false } ] },
+            custom: { name: 'Özel (OpenAI uyumlu)', short: 'Özel', ph: 'API key', custom: true, noJson: true, models: [] }
+        };
+
+        function getProvider() { var p = localStorage.getItem('nextmove-provider') || 'gemini'; return PROVIDERS[p] ? p : 'gemini'; }
+        function visionOK(p) {
+            if (p === 'custom') return true;
+            return PROVIDERS[p].models.some(function(m) { return m.vision; });
+        }
+        function keyOf(p) { return (localStorage.getItem('nextmove-key-' + p) || '').trim(); }
+        function isMulti() { return localStorage.getItem('nextmove-multi') === '1'; }
+        function isOn(p) { return localStorage.getItem('nextmove-active-' + p) !== '0'; }
+        function lockedProvider() {
+            var p = getProvider();
+            if (keyOf(p)) return p;
+            var f = Object.keys(PROVIDERS).filter(function(k) { return keyOf(k); })[0];
+            return f || null;
+        }
+        function activeList() {
+            if (!isMulti()) { var l = lockedProvider(); return l ? [l] : []; }
+            return Object.keys(PROVIDERS).filter(function(k) { return keyOf(k) && isOn(k); });
+        }
+        function roleOf(p) {
+            if (!visionOK(p)) return 'text';
+            var r = localStorage.getItem('nextmove-role-' + p) || 'all';
+            return (r === 'text' || r === 'image') ? r : 'all';
+        }
+
+        var current = (!isMulti() && lockedProvider()) ? lockedProvider() : getProvider();
+        var keyInput = document.getElementById('keyInput');
+        var grid = document.getElementById('providerGrid');
+        var openDrawers = {};
+        var toastTimer = null;
+
+        function toast(msg) {
+            var t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function() { t.classList.remove('show'); }, 1800);
+        }
+        function lockState() { return !isMulti() ? lockedProvider() : null; }
+        function isDim(k) { var l = lockState(); return !!l && k !== l; }
+
+        Object.keys(PROVIDERS).forEach(function(k) {
+            var d = document.createElement('div');
+            d.className = 'ptile';
+            d.setAttribute('data-val', k);
+            d.textContent = PROVIDERS[k].short;
+            d.addEventListener('click', function() {
+                if (isDim(k)) return;
+                current = k;
+                render();
+            });
+            grid.appendChild(d);
+        });
+
+        function applyTheme() {
+            var dark = localStorage.getItem('nextmove-theme') === 'dark';
+            document.body.classList.toggle('dark', dark);
+            var mi = document.getElementById('multiIcon');
+            if (mi) {
+                mi.style.background = dark ? '#2c2c2e' : '#e8eaed';
+                mi.style.color = dark ? '#e8eaed' : '#5f6368';
+            }
+        }
+
+        function updateProviderHint() {
+            var P = PROVIDERS[current];
+            var hint = document.getElementById('visionHint');
+            var msg = '';
+            if (isDim(current)) {
+                msg = 'Tek yapay zeka modunda sadece ' + PROVIDERS[lockState()].name + ' kullanılır; diğerleri için Çoklu asistanı aç.';
+            } else if (P.custom) {
+                msg = 'Görsel analizi için seçtiğin modelin görsel desteklemesi gerekir.';
+            } else if (P.models.every(function(m) { return !m.vision; })) {
+                msg = 'Bu yapay zeka görsel analizini desteklemiyor; Manuel veya Hızlı yaz modunu kullan.';
+            }
+            hint.textContent = msg;
+            hint.classList.toggle('hidden', !msg);
+        }
+
+        function render() {
+            var P = PROVIDERS[current];
+            var locked = isDim(current);
+            keyInput.placeholder = P.ph;
+            keyInput.value = locked ? '' : keyOf(current);
+            keyInput.disabled = locked;
+            document.getElementById('urlInput').disabled = locked;
+            document.getElementById('modelInput').disabled = locked;
+            document.querySelectorAll('[data-f]').forEach(function(f) { f.classList.toggle('locked', locked); });
+            document.getElementById('saveBtn').disabled = locked;
+
+            grid.querySelectorAll('.ptile').forEach(function(o) {
+                var k = o.getAttribute('data-val');
+                o.classList.toggle('sel', k === current);
+                o.classList.toggle('has-key', !!keyOf(k));
+                o.classList.toggle('dim', isDim(k));
+            });
+
+            updateProviderHint();
+
+            document.getElementById('customFields').classList.toggle('hidden', !P.custom);
+            document.getElementById('urlInput').value = localStorage.getItem('nextmove-custom-url') || '';
+            document.getElementById('modelInput').value = localStorage.getItem('nextmove-custom-model') || '';
+            document.getElementById('delBtn').style.visibility = (keyOf(current) && !locked) ? 'visible' : 'hidden';
+
+            var multi = isMulti();
+            document.getElementById('multiToggle').classList.toggle('on', multi);
+            var usedWrap = document.getElementById('usedWrap');
+            usedWrap.classList.toggle('open', multi);
+            if (multi) renderUsed();
+        }
+
+        var ROLE_ITEMS = [
+            { val: 'all', label: 'Hepsi', needsVision: true },
+            { val: 'text', label: 'Yazı', needsVision: false },
+            { val: 'image', label: 'Görsel', needsVision: true }
+        ];
+        var ROLE_TXT = { all: 'Hepsi', text: 'Yazı', image: 'Görsel' };
+
+        function renderUsed() {
+            var list = document.getElementById('usedList');
+            list.innerHTML = '';
+            var keys = Object.keys(PROVIDERS);
+            keys = keys.filter(function(k) { return keyOf(k); }).concat(keys.filter(function(k) { return !keyOf(k); }));
+
+            keys.forEach(function(k) {
+                var has = !!keyOf(k);
+                var on = has && isOn(k);
+                var vOK = visionOK(k);
+                var curRole = roleOf(k);
+                if (!on) delete openDrawers[k];
+                var isOpen = on && !!openDrawers[k];
+
+                var row = document.createElement('div');
+                row.className = 'urow' + (has ? '' : ' off');
+
+                var top = document.createElement('div');
+                top.className = 'flex items-center justify-between gap-2.5';
+
+                var left = document.createElement('div');
+                left.className = 'min-w-0';
+                var titleP = document.createElement('p');
+                titleP.className = 'text-[14px] font-medium truncate';
+                titleP.textContent = PROVIDERS[k].name;
+                var subP = document.createElement('p');
+                subP.className = 'text-[11px] text-[#9aa0a6]';
+                subP.textContent = has ? (on ? ('Aktif · ' + ROLE_TXT[curRole]) : 'Kapalı') : 'Key eklenmedi';
+                left.appendChild(titleP);
+                left.appendChild(subP);
+
+                var right = document.createElement('div');
+                right.className = 'flex items-center gap-2.5 flex-shrink-0';
+
+                var drawer = document.createElement('div');
+                drawer.className = 'role-drawer' + (isOpen ? ' open' : '');
+                var drawerInner = document.createElement('div');
+                drawerInner.className = 'role-drawer-inner';
+                var optsWrap = document.createElement('div');
+                optsWrap.className = 'role-opts';
+
+                ROLE_ITEMS.forEach(function(item) {
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    var unsupported = item.needsVision && !vOK;
+                    btn.className = 'ropt' + (curRole === item.val ? ' sel' : '') + (unsupported ? ' unsupported' : '');
+                    btn.textContent = item.label;
+                    if (!unsupported) {
+                        btn.onclick = function(e) {
+                            e.stopPropagation();
+                            localStorage.setItem('nextmove-role-' + k, item.val);
+                            renderUsed();
+                        };
+                    }
+                    optsWrap.appendChild(btn);
+                });
+
+                drawerInner.appendChild(optsWrap);
+                drawer.appendChild(drawerInner);
+
+                if (on) {
+                    var arrowBtn = document.createElement('button');
+                    arrowBtn.type = 'button';
+                    arrowBtn.className = 'role-arrow-btn' + (isOpen ? ' open' : '');
+                    arrowBtn.title = 'Kullanım modunu seç';
+                    arrowBtn.innerHTML = '<i class="fa-solid fa-chevron-up"></i>';
+                    arrowBtn.onclick = function(e) {
+                        e.stopPropagation();
+                        var nextOpen = !openDrawers[k];
+                        openDrawers[k] = nextOpen;
+                        arrowBtn.classList.toggle('open', nextOpen);
+                        drawer.classList.toggle('open', nextOpen);
+                    };
+                    right.appendChild(arrowBtn);
+                }
+
+                var sw = document.createElement('div');
+                sw.className = 'toggle' + (on ? ' on' : '');
+                sw.setAttribute('role', 'switch');
+                sw.onclick = function() {
+                    if (!has) return;
+                    var nextState = !on;
+                    sw.classList.toggle('on', nextState);
+                    localStorage.setItem('nextmove-active-' + k, nextState ? '1' : '0');
+                    if (!nextState) delete openDrawers[k];
+                    setTimeout(function() { renderUsed(); }, 180);
+                };
+                right.appendChild(sw);
+
+                top.appendChild(left);
+                top.appendChild(right);
+                row.appendChild(top);
+                if (on) row.appendChild(drawer);
+                list.appendChild(row);
+            });
+        }
+
+        applyTheme();
+        render();
+
+        document.getElementById('eyeBtn').onclick = function() {
+            var show = keyInput.type === 'password';
+            keyInput.type = show ? 'text' : 'password';
+            this.innerHTML = '<i class="fa-solid ' + (show ? 'fa-eye-slash' : 'fa-eye') + ' text-sm"></i>';
+        };
+
+        document.getElementById('saveBtn').onclick = function() {
+            if (isDim(current)) return;
+            var k = keyInput.value.trim();
+            if (!k) { toast('Key boş olamaz'); return; }
+            if (PROVIDERS[current].custom) {
+                var u = document.getElementById('urlInput').value.trim();
+                if (!/^https?:\/\//i.test(u)) { toast('Geçerli bir Endpoint URL gir'); return; }
+                localStorage.setItem('nextmove-custom-url', u);
+                localStorage.setItem('nextmove-custom-model', document.getElementById('modelInput').value.trim());
+            }
+            localStorage.setItem('nextmove-provider', current);
+            localStorage.setItem('nextmove-key-' + current, k);
+            localStorage.removeItem('nextmove-active-' + current);
+            localStorage.removeItem('nextmove-auto-' + current);
+            render();
+            toast('Kaydedildi');
+        };
+
+        document.getElementById('delBtn').onclick = function() {
+            localStorage.removeItem('nextmove-key-' + current);
+            localStorage.removeItem('nextmove-active-' + current);
+            localStorage.removeItem('nextmove-role-' + current);
+            localStorage.removeItem('nextmove-auto-' + current);
+            localStorage.removeItem('nextmove-model-' + current);
+            delete openDrawers[current];
+            if (!isMulti() && lockedProvider()) current = lockedProvider();
+            render();
+            toast('Key silindi');
+        };
+
+        document.getElementById('multiToggle').onclick = function() {
+            var on = !isMulti();
+            this.classList.toggle('on', on);
+            localStorage.setItem('nextmove-multi', on ? '1' : '0');
+            if (!on && lockedProvider()) current = lockedProvider();
+            render();
+        };
+
+        document.getElementById('backBtn').onclick = function() { location.href = 'ayarlar.html'; };
+    </script>
+</body>
+</html>
