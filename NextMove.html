@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NextMove</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            margin: 0; padding: 0; background: #fff; color: #1a1a1a; min-height: 100vh;
+            -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none;
+            transition: background 0.25s, color 0.25s;
+        }
+        body.dark { background: #121212 !important; color: #e8eaed; }
+        input, textarea { user-select: text; -webkit-user-select: text; }
+        ::-webkit-scrollbar { width: 0; height: 0; }
+
+        .header-fixed {
+            position: sticky; top: 0; z-index: 40;
+            background: #ffffff; transition: background 0.25s;
+        }
+        body.dark .header-fixed { background: #121212; }
+
+        .btn-primary {
+            background: #3b82f6; color: #fff; border-radius: 9999px; font-weight: 600;
+            border: none; cursor: pointer; transition: opacity 0.2s, transform 0.15s;
+        }
+        .btn-primary:active { opacity: 0.85; transform: scale(0.98); }
+        .btn-secondary {
+            background: #e8eaed; color: #3b3b3b; border-radius: 9999px; font-weight: 600;
+            border: none; cursor: pointer;
+        }
+        body.dark .btn-secondary { background: #2c2c2e; color: #e8eaed; }
+        .btn-secondary:active { opacity: 0.85; }
+
+        .drop-area {
+            background: #f5f6f8; border: 2px dashed #c5c9d1; border-radius: 28px;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        body.dark .drop-area { background: #1e1e1e; border-color: #3a3a3c; }
+        .thumb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; max-width: 320px; }
+        .thumb {
+            position: relative; height: 112px; border-radius: 16px; overflow: hidden;
+            background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+        }
+        body.dark .thumb { background: #2c2c2e; box-shadow: none; }
+        .thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+        .thumb-x {
+            position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 50%;
+            border: none; background: rgba(0,0,0,0.5); color: #fff; font-size: 11px;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+        }
+        .thumb-add {
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+            border: 2px dashed #cfd3d9; background: transparent; box-shadow: none; color: #9aa0a6;
+            font-size: 12px; font-weight: 600; cursor: pointer; width: 100%;
+        }
+        body.dark .thumb-add { border-color: #3a3a3c; background: transparent; }
+        .drop-area.drag { border-color: #3b82f6; background: #eff6ff; }
+        body.dark .drop-area.drag { background: #1a2332; }
+
+        .result-card { background: #f5f6f8; border-radius: 20px; }
+        body.dark .result-card { background: #1e1e1e; }
+
+        .chip {
+            background: #e8eaed; color: #5f6368; border-radius: 9999px;
+            font-size: 10px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+        }
+        body.dark .chip { background: #2c2c2e; color: #b0b3b8; }
+
+        .platform-pill {
+            display: inline-flex; align-items: center; gap: 5px;
+            background: #eef0f3; color: #5f6368; font-size: 11px; font-weight: 500;
+            padding: 5px 10px; border-radius: 9999px; white-space: nowrap;
+        }
+        body.dark .platform-pill { background: #2c2c2e; color: #b0b3b8; }
+        .platform-pill i { font-size: 12px; }
+
+        .tab-bar {
+            display: flex; background: #f0f1f3; border-radius: 9999px; padding: 4px; gap: 3px;
+            position: relative; touch-action: none; cursor: grab;
+        }
+        body.dark .tab-bar { background: #1e1e1e; }
+        .tab-indicator {
+            position: absolute; top: 4px; bottom: 4px; left: 4px; border-radius: 9999px;
+            background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.1); will-change: transform; pointer-events: none;
+        }
+        body.dark .tab-indicator { background: #2c2c2e; }
+        .tab-btn {
+            flex: 1; border: none; border-radius: 9999px; padding: 9px 6px; position: relative; z-index: 1;
+            font-size: 12px; font-weight: 600; background: transparent; color: #5f6368; cursor: pointer;
+            transition: color 0.2s;
+        }
+        body.dark .tab-btn { color: #9aa0a6; }
+        .tab-btn.active { color: #1a1a1a; }
+        body.dark .tab-btn.active { color: #e8eaed; }
+        @keyframes paneIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+        .pane-in { animation: paneIn 0.22s ease; }
+
+        .slot-card {
+            background: #f5f6f8; border-radius: 16px; padding: 10px 12px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        body.dark .slot-card { background: #1e1e1e; }
+
+        .msg-input {
+            flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+            font-size: 14px; color: #1a1a1a; padding: 8px 4px;
+        }
+        body.dark .msg-input { color: #e8eaed; }
+        .msg-input::placeholder { color: #9aa0a6; }
+
+        .ctx-area {
+            width: 100%; border: none; outline: none; border-radius: 16px;
+            background: #f5f6f8; padding: 12px 14px; font-size: 14px; color: #1a1a1a;
+            resize: none; font-family: inherit;
+        }
+        body.dark .ctx-area { background: #1e1e1e; color: #e8eaed; }
+        .ctx-area::placeholder { color: #9aa0a6; }
+
+        body.dark .settings-btn { background: #2c2c2e !important; color: #e8eaed !important; }
+        body.dark .bg-white { background: #2c2c2e !important; }
+        a, button, .no-callout { -webkit-touch-callout: none; user-select: none; }
+
+        .sender-dd { position: relative; flex-shrink: 0; }
+        .sender-dd-btn {
+            display: flex; align-items: center; gap: 6px;
+            border: none; border-radius: 9999px; padding: 8px 12px;
+            font-size: 12px; font-weight: 600; background: #fff; color: #3b3b3b; cursor: pointer;
+            outline: none; -webkit-tap-highlight-color: transparent;
+        }
+        body.dark .sender-dd-btn { background: #2c2c2e; color: #e8eaed; }
+        .sender-dd-btn .chev { transition: transform 0.22s ease; }
+        .sender-dd-btn.open .chev { transform: rotate(180deg); }
+        .sender-dd-menu {
+            position: absolute; top: calc(100% + 4px); left: 0; z-index: 30;
+            min-width: 140px; background: #fff; border-radius: 14px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12); overflow: hidden;
+            opacity: 0; visibility: hidden; pointer-events: none;
+            transform: translateY(-6px) scale(0.96); transform-origin: top left;
+            transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s linear 0.18s;
+        }
+        body.dark .sender-dd-menu { background: #2c2c2e; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+        .sender-dd-menu.open {
+            opacity: 1; visibility: visible; pointer-events: auto; transform: none;
+            transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s;
+        }
+        .sender-dd-opt {
+            padding: 12px 14px; font-size: 13px; font-weight: 500; cursor: pointer;
+        }
+        .sender-dd-opt:active { background: rgba(0,0,0,0.05); }
+        body.dark .sender-dd-opt:active { background: rgba(255,255,255,0.07); }
+        .sender-dd-opt.selected { background: rgba(59,130,246,0.1); color: #3b82f6; }
+        select, button, input, textarea { outline: none !important; }
+        *:focus, *:focus-visible { outline: none !important; box-shadow: none; }
+
+        .qs-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px 8px;
+        }
+        .qs-item {
+            position: relative;
+            min-width: 0;
+            transition: opacity 0.2s ease;
+        }
+        .qs-grid.smart .qs-item:not(.qs-smart-item) { opacity: 0.35; pointer-events: none; }
+        .smart-btn {
+            width: 100%; display: flex; align-items: center; justify-content: center; gap: 5px;
+            padding: 9px 10px; border-radius: 9999px; border: none; cursor: pointer;
+            background: rgba(59,130,246,0.13); color: #3b82f6;
+            font-size: 12px; font-weight: 600; white-space: nowrap;
+            transition: background 0.2s, color 0.2s;
+        }
+        .smart-btn:active { opacity: 0.85; }
+        .smart-btn.on { background: #3b82f6; color: #fff; }
+        body.dark .smart-btn:not(.on) { background: rgba(59,130,246,0.22); }
+        .qs-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: #9aa0a6;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin-bottom: 4px;
+            padding-left: 2px;
+        }
+        .qs-btn {
+            width: 100%; display: flex; align-items: center; justify-content: space-between;
+            gap: 4px; padding: 9px 11px; border-radius: 12px;
+            background: #f5f6f8; border: none; cursor: pointer;
+            font-size: 12px; font-weight: 500; color: #1a1a1a;
+        }
+        body.dark .qs-btn { background: #1e1e1e; color: #e8eaed; }
+        .qs-btn .qs-val {
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .qs-btn .chev {
+            font-size: 9px; color: #9aa0a6; flex-shrink: 0;
+            transition: transform 0.2s;
+        }
+        .qs-btn.open .chev { transform: rotate(180deg); }
+        .qs-btn.disabled {
+            opacity: 0.45; cursor: default; pointer-events: none;
+        }
+        .qs-menu {
+            position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 30;
+            background: #fff; border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12); overflow: hidden;
+            opacity: 0; visibility: hidden; pointer-events: none;
+            transform: translateY(-4px) scale(0.97); transform-origin: top center;
+            transition: opacity 0.15s ease, transform 0.15s ease, visibility 0s linear 0.15s;
+        }
+        body.dark .qs-menu { background: #2c2c2e; box-shadow: 0 8px 20px rgba(0,0,0,0.45); }
+        .qs-menu.open {
+            opacity: 1; visibility: visible; pointer-events: auto; transform: none;
+            transition: opacity 0.15s ease, transform 0.15s ease, visibility 0s;
+        }
+        .qs-opt {
+            padding: 9px 11px; font-size: 12px; font-weight: 500; cursor: pointer;
+        }
+        .qs-opt:active { background: rgba(0,0,0,0.05); }
+        body.dark .qs-opt:active { background: rgba(255,255,255,0.07); }
+        .qs-opt.selected { background: rgba(59,130,246,0.12); color: #3b82f6; }
+        body.dark .qs-opt.selected { background: rgba(59,130,246,0.2); }
+
+        .inner-card { background: #ffffff; border-radius: 16px; }
+        body.dark .inner-card { background: #2c2c2e; }
+        .pct-badge { background: #eff6ff; color: #3b82f6; }
+        body.dark .pct-badge { background: rgba(59,130,246,0.18); color: #93c5fd; }
+        .icon-circle { background: #ffffff; }
+        body.dark .icon-circle { background: #2c2c2e; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <header class="header-fixed w-full px-4 pt-4 pb-2 flex justify-between items-center">
+        <div>
+            <h1 class="text-[17px] font-bold tracking-tight leading-tight">NextMove</h1>
+            <p class="text-[11px] text-[#9aa0a6] leading-tight">Sohbet asistanı</p>
+        </div>
+        <button type="button" onclick="location.href='ayarlar.html'" class="w-11 h-11 rounded-full bg-[#f0f1f3] flex items-center justify-center text-[#5f6368] settings-btn no-callout" title="Ayarlar">
+            <i class="fa-solid fa-gear text-lg"></i>
+        </button>
+    </header>
+
+    <main class="w-full max-w-lg mx-auto px-4 pb-10 flex flex-col gap-4 flex-grow">
+
+        <div id="homeView" class="flex flex-col gap-4 w-full pt-1">
+
+            <div class="tab-bar" id="tabBar">
+                <div class="tab-indicator" id="tabIndicator"></div>
+                <button type="button" class="tab-btn active" data-tab="image">
+                    <i class="fa-solid fa-image mr-1"></i>Görsel yükle
+                </button>
+                <button type="button" class="tab-btn" data-tab="manual">
+                    <i class="fa-solid fa-keyboard mr-1"></i>Manuel yaz
+                </button>
+                <button type="button" class="tab-btn" data-tab="quick">
+                    <i class="fa-solid fa-bolt mr-1"></i>Hızlı yaz
+                </button>
+            </div>
+
+            <div id="imageMode">
+                <div id="dropZone" class="drop-area p-7 text-center relative cursor-pointer">
+                    <input type="file" id="fileInput" accept="image/*" multiple class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" />
+                    <div id="uploadPrompt" class="flex flex-col items-center justify-center space-y-3">
+                        <div class="w-14 h-14 rounded-full icon-circle flex items-center justify-center text-[#3b82f6] shadow-sm">
+                            <i class="fa-solid fa-image text-xl"></i>
+                        </div>
+                        <p class="text-[15px] font-medium">Görsel yükle</p>
+                        <p class="text-[11px] text-[#9aa0a6] -mt-1.5">En fazla 4 görsel</p>
+                        <div class="flex flex-wrap justify-center gap-1.5 pt-0.5 px-1">
+                            <span class="platform-pill"><i class="fa-brands fa-whatsapp" style="color:#25D366"></i> WhatsApp</span>
+                            <span class="platform-pill"><i class="fa-brands fa-instagram" style="color:#E4405F"></i> Instagram</span>
+                            <span class="platform-pill"><i class="fa-brands fa-telegram" style="color:#2AABEE"></i> Telegram</span>
+                            <span class="platform-pill"><i class="fa-brands fa-snapchat" style="color:#FFFC00;text-shadow:0 0 1px #999"></i> Snapchat</span>
+                            <span class="platform-pill"><i class="fa-brands fa-tiktok" style="color:#111"></i> TikTok</span>
+                            <span class="platform-pill">daha fazlası</span>
+                        </div>
+                    </div>
+                    <div id="previewContainer" class="hidden flex flex-col items-center justify-center space-y-3 relative z-20 w-full">
+                        <div id="thumbGrid" class="thumb-grid"></div>
+                        <p id="fileName" class="text-xs text-[#9aa0a6]"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="manualMode" class="hidden flex flex-col gap-2.5">
+                <p class="text-xs text-[#9aa0a6] px-1">Mesajları sırayla yaz. Boş kutular atlanır.</p>
+                <div id="slotsContainer" class="flex flex-col gap-2"></div>
+                <button type="button" id="addSlotBtn" class="btn-secondary w-full py-2.5 text-sm flex items-center justify-center gap-2 no-callout">
+                    <i class="fa-solid fa-plus text-xs"></i>
+                    <span>Sohbet kutucuğu ekle</span>
+                </button>
+            </div>
+
+            <div id="quickMode" class="hidden flex flex-col gap-2">
+                <p class="text-xs text-[#9aa0a6] px-1">Durumu serbestçe yaz. Örn: “Arkadaşım bana nerdesin dedi, ne yazayım?”</p>
+                <textarea id="quickInput" class="ctx-area" rows="5" maxlength="800" placeholder="Karşımdaki kişi bana şunları dedi... Ben ne desem bilemiyorum..."></textarea>
+            </div>
+
+            <div id="contextBlock">
+                <label class="text-xs font-medium text-[#9aa0a6] px-1 mb-1.5 block">Açıklama <span class="font-normal">(isteğe bağlı)</span></label>
+                <textarea id="contextInput" class="ctx-area" rows="2" maxlength="300" placeholder="Örn: Evdeydim, iyiydim..."></textarea>
+                <p class="text-[10px] text-[#9aa0a6] mt-1 px-1">Görünmeyen bağlamı yazarsan cevaplar daha doğru olur.</p>
+            </div>
+
+            <!-- settings grid -->
+            <div class="qs-grid">
+                <div class="qs-item">
+                    <p class="qs-label">Karşı taraf</p>
+                    <button type="button" class="qs-btn" data-menu="relationMenu" id="relationBtn">
+                        <span class="qs-val" id="relationLabel">Otomatik</span>
+                        <i class="fa-solid fa-chevron-up chev"></i>
+                    </button>
+                    <div id="relationMenu" class="qs-menu" data-key="relation">
+                        <div class="qs-opt" data-val="auto">Otomatik</div>
+                        <div class="qs-opt" data-val="friend">Arkadaş</div>
+                        <div class="qs-opt" data-val="partner">Sevgili</div>
+                        <div class="qs-opt" data-val="crush">Hoşlandığım</div>
+                        <div class="qs-opt" data-val="family">Aile</div>
+                        <div class="qs-opt" data-val="work">İş / Okul</div>
+                        <div class="qs-opt" data-val="stranger">Yeni tanıştığım</div>
+                    </div>
+                </div>
+                <div class="qs-item">
+                    <p class="qs-label">Amaç</p>
+                    <button type="button" class="qs-btn" data-menu="goalMenu" id="goalBtn">
+                        <span class="qs-val" id="goalLabel">Otomatik</span>
+                        <i class="fa-solid fa-chevron-up chev"></i>
+                    </button>
+                    <div id="goalMenu" class="qs-menu" data-key="goal">
+                        <div class="qs-opt" data-val="auto">Otomatik</div>
+                        <div class="qs-opt" data-val="meet">Tanışma</div>
+                        <div class="qs-opt" data-val="date">Buluşma</div>
+                        <div class="qs-opt" data-val="makeup">Barışma</div>
+                        <div class="qs-opt" data-val="apology">Özür</div>
+                        <div class="qs-opt" data-val="decline">Reddetme</div>
+                        <div class="qs-opt" data-val="close">Kapatma</div>
+                    </div>
+                </div>
+                <div class="qs-item">
+                    <p class="qs-label">Cevap stili</p>
+                    <button type="button" class="qs-btn" data-menu="styleMenu" id="styleBtn">
+                        <span class="qs-val" id="styleLabel">Hepsi</span>
+                        <i class="fa-solid fa-chevron-up chev"></i>
+                    </button>
+                    <div id="styleMenu" class="qs-menu" data-key="style">
+                        <div class="qs-opt" data-val="all">Hepsi</div>
+                        <div class="qs-opt" data-val="rahat">Rahat</div>
+                        <div class="qs-opt" data-val="esprili">Esprili</div>
+                        <div class="qs-opt" data-val="kisa">Kısa</div>
+                        <div class="qs-opt" data-val="havali">Havalı</div>
+                        <div class="qs-opt" data-val="flort">Flört</div>
+                    </div>
+                </div>
+                <div class="qs-item">
+                    <p class="qs-label">Yakınlık</p>
+                    <button type="button" class="qs-btn" data-menu="closenessMenu" id="closenessBtn">
+                        <span class="qs-val" id="closenessLabel">Normal</span>
+                        <i class="fa-solid fa-chevron-up chev"></i>
+                    </button>
+                    <div id="closenessMenu" class="qs-menu" data-key="closeness">
+                        <div class="qs-opt" data-val="coksamimi">Çok samimi</div>
+                        <div class="qs-opt" data-val="samimi">Samimi</div>
+                        <div class="qs-opt" data-val="normal">Normal</div>
+                        <div class="qs-opt" data-val="mesafeli">Mesafeli</div>
+                        <div class="qs-opt" data-val="resmi">Resmi</div>
+                    </div>
+                </div>
+                <div class="qs-item">
+                    <p class="qs-label">Cevap adedi</p>
+                    <button type="button" class="qs-btn" data-menu="countMenu" id="countBtn">
+                        <span class="qs-val" id="countLabel">4</span>
+                        <i class="fa-solid fa-chevron-up chev"></i>
+                    </button>
+                    <div id="countMenu" class="qs-menu" data-key="count">
+                        <div class="qs-opt" data-val="1">1</div>
+                        <div class="qs-opt" data-val="2">2</div>
+                        <div class="qs-opt" data-val="3">3</div>
+                        <div class="qs-opt" data-val="4">4</div>
+                        <div class="qs-opt" data-val="5">5</div>
+                    </div>
+                </div>
+                <div class="qs-item">
+                    <p class="qs-label">Yazım</p>
+                    <button type="button" class="qs-btn" data-menu="writingMenu" id="writingBtn">
+                        <span class="qs-val" id="writingLabel">Normal</span>
+                        <i class="fa-solid fa-chevron-up chev"></i>
+                    </button>
+                    <div id="writingMenu" class="qs-menu" data-key="writing">
+                        <div class="qs-opt" data-val="normal">Normal</div>
+                        <div class="qs-opt" data-val="abbr">Kısaltmalı</div>
+                        <div class="qs-opt" data-val="lower">Küçük harf</div>
+                        <div class="qs-opt" data-val="nopunct">Noktasız</div>
+                        <div class="qs-opt" data-val="stretch">Uzatarak</div>
+                    </div>
+                </div>
+                <div class="qs-item">
+                    <p class="qs-label">Mizah</p>
+                    <button type="button" class="qs-btn" data-menu="humorMenu" id="humorBtn">
+                        <span class="qs-val" id="humorLabel">Otomatik</span>
+                        <i class="fa-solid fa-chevron-up chev"></i>
+                    </button>
+                    <div id="humorMenu" class="qs-menu" data-key="humor">
+                        <div class="qs-opt" data-val="auto">Otomatik</div>
+                        <div class="qs-opt" data-val="none">Yok</div>
+                        <div class="qs-opt" data-val="light">Hafif</div>
+                        <div class="qs-opt" data-val="high">Bol</div>
+                    </div>
+                </div>
+                <div class="qs-item">
+                    <p class="qs-label">Yanıt uzunluğu</p>
+                    <button type="button" class="qs-btn" data-menu="lengthMenu" id="lengthBtn">
+                        <span class="qs-val" id="lengthLabel">Orta</span>
+                        <i class="fa-solid fa-chevron-up chev"></i>
+                    </button>
+                    <div id="lengthMenu" class="qs-menu" data-key="length">
+                        <div class="qs-opt" data-val="short">Kısa</div>
+                        <div class="qs-opt" data-val="medium">Orta</div>
+                        <div class="qs-opt" data-val="long">Uzun</div>
+                    </div>
+                </div>
+                <div class="qs-item">
+                    <p class="qs-label">Emoji</p>
+                    <button type="button" class="qs-btn" data-menu="emojiMenu" id="emojiBtn">
+                        <span class="qs-val" id="emojiLabel">Az</span>
+                        <i class="fa-solid fa-chevron-up chev"></i>
+                    </button>
+                    <div id="emojiMenu" class="qs-menu" data-key="emoji">
+                        <div class="qs-opt" data-val="none">Yok</div>
+                        <div class="qs-opt" data-val="low">Az</div>
+                        <div class="qs-opt" data-val="high">Çok</div>
+                    </div>
+                </div>
+                <div class="qs-item">
+                    <p class="qs-label">Cinsiyet</p>
+                    <button type="button" class="qs-btn" data-menu="genderMenu" id="genderBtn">
+                        <span class="qs-val" id="genderLabel">Otomatik</span>
+                        <i class="fa-solid fa-chevron-up chev"></i>
+                    </button>
+                    <div id="genderMenu" class="qs-menu" data-key="gender">
+                        <div class="qs-opt" data-val="auto">Otomatik</div>
+                        <div class="qs-opt" data-val="female">Kadın</div>
+                        <div class="qs-opt" data-val="male">Erkek</div>
+                    </div>
+                </div>
+                <div class="qs-item">
+                    <p class="qs-label">Soru</p>
+                    <button type="button" class="qs-btn" data-menu="questionMenu" id="questionBtn">
+                        <span class="qs-val" id="questionLabel">Otomatik</span>
+                        <i class="fa-solid fa-chevron-up chev"></i>
+                    </button>
+                    <div id="questionMenu" class="qs-menu" data-key="question">
+                        <div class="qs-opt" data-val="auto">Otomatik</div>
+                        <div class="qs-opt" data-val="ask">Soru sorsun</div>
+                        <div class="qs-opt" data-val="none">Sormasın</div>
+                    </div>
+                </div>
+                <div class="qs-item qs-smart-item">
+                    <p class="qs-label">&nbsp;</p>
+                    <button type="button" id="smartBtn" class="smart-btn no-callout">
+                        <i class="fa-solid fa-wand-magic-sparkles" style="font-size:10px"></i>
+                        <span>Akıllı mod</span>
+                    </button>
+                </div>
+            </div>
+            <p id="smartHint" class="hidden text-[10px] text-[#9aa0a6] -mt-2 px-1">Akıllı mod açık: yapay zeka karşı tarafı, amacı ve tonu sohbete bakarak kendisi tahmin eder.</p>
+
+            <button type="button" id="generateBtn" class="btn-primary w-full py-3.5 text-[15px] flex items-center justify-center gap-2 no-callout">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>Cevap Üret</span>
+            </button>
+
+        </div>
+
+        <div id="loadingState" class="hidden flex flex-col items-center justify-center py-16 gap-4">
+            <div class="w-12 h-12 rounded-full border-[3px] border-[#e8eaed] border-t-[#3b82f6] animate-spin"></div>
+            <p class="text-sm text-[#5f6368]">Analiz ediliyor...</p>
+        </div>
+
+        <div id="resultsSection" class="hidden flex flex-col gap-4 w-full pt-1">
+            <div class="result-card p-4 flex gap-3">
+                <div class="w-9 h-9 rounded-full bg-[#dbeafe] flex items-center justify-center flex-shrink-0 text-[#3b82f6]">
+                    <i class="fa-solid fa-brain text-sm"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-[11px] font-semibold text-[#3b82f6] uppercase tracking-wide mb-1">Analiz</p>
+                    <p id="analysisText" class="text-sm leading-relaxed"></p>
+                </div>
+            </div>
+            <p class="text-sm font-semibold px-1">Önerilen cevaplar</p>
+            <div id="responseGrid" class="flex flex-col gap-3 w-full"></div>
+            <div class="flex gap-2 mt-1">
+                <button type="button" id="retryBtn" class="btn-secondary flex-1 py-3 text-sm flex items-center justify-center gap-2 no-callout">
+                    <i class="fa-solid fa-rotate-right text-xs"></i>
+                    <span>Tekrar üret</span>
+                </button>
+                <button type="button" onclick="resetToHome()" class="btn-secondary flex-1 py-3 text-sm flex items-center justify-center gap-2 no-callout">
+                    <i class="fa-solid fa-arrow-left text-xs"></i>
+                    <span>Yeni analiz</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <div id="toast" class="fixed top-4 left-4 right-4 z-50 mx-auto max-w-sm transform -translate-y-[120%] opacity-0 transition-all duration-300 px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2.5 text-sm font-medium text-white">
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="toastMessage">İşlem başarılı</span>
+    </div>
+
+    <script>
+        (function() {
+            if ((localStorage.getItem('nextmove-theme') || 'light') === 'dark') document.body.classList.add('dark');
+        })();
+
+        document.addEventListener('contextmenu', function(e) {
+            if (e.target.closest('.no-callout, button, a')) e.preventDefault();
+        });
+
+        var currentMode = 'image';
+        var lastPayload = null;
+        var currentImages = [];
+        var MAX_IMAGES = 4;
+
+        var dropZone = document.getElementById('dropZone');
+        var fileInput = document.getElementById('fileInput');
+        var uploadPrompt = document.getElementById('uploadPrompt');
+        var previewContainer = document.getElementById('previewContainer');
+        var thumbGrid = document.getElementById('thumbGrid');
+        var fileNameEl = document.getElementById('fileName');
+        var generateBtn = document.getElementById('generateBtn');
+        var loadingState = document.getElementById('loadingState');
+        var resultsSection = document.getElementById('resultsSection');
+        var analysisText = document.getElementById('analysisText');
+        var responseGrid = document.getElementById('responseGrid');
+        var toast = document.getElementById('toast');
+        var toastMessage = document.getElementById('toastMessage');
+        var homeView = document.getElementById('homeView');
+        var slotsContainer = document.getElementById('slotsContainer');
+        var imageMode = document.getElementById('imageMode');
+        var manualMode = document.getElementById('manualMode');
+        var quickMode = document.getElementById('quickMode');
+        var contextBlock = document.getElementById('contextBlock');
+
+        var LABELS = {
+            style: { all: 'Hepsi', rahat: 'Rahat', esprili: 'Esprili', kisa: 'Kısa', havali: 'Havalı', flort: 'Flört' },
+            length: { short: 'Kısa', medium: 'Orta', long: 'Uzun' },
+            emoji: { none: 'Yok', low: 'Az', high: 'Çok' },
+            closeness: { coksamimi: 'Çok samimi', samimi: 'Samimi', normal: 'Normal', mesafeli: 'Mesafeli', resmi: 'Resmi' },
+            gender: { auto: 'Otomatik', female: 'Kadın', male: 'Erkek' },
+            relation: { auto: 'Otomatik', friend: 'Arkadaş', partner: 'Sevgili', crush: 'Hoşlandığım', family: 'Aile', work: 'İş / Okul', stranger: 'Yeni tanıştığım' },
+            goal: { auto: 'Otomatik', meet: 'Tanışma', date: 'Buluşma', makeup: 'Barışma', apology: 'Özür', decline: 'Reddetme', close: 'Kapatma' },
+            humor: { auto: 'Otomatik', none: 'Yok', light: 'Hafif', high: 'Bol' },
+            writing: { normal: 'Normal', abbr: 'Kısaltmalı', lower: 'Küçük harf', nopunct: 'Noktasız', stretch: 'Uzatarak' },
+            question: { auto: 'Otomatik', ask: 'Soru sorsun', none: 'Sormasın' },
+            count: { '1': '1', '2': '2', '3': '3', '4': '4', '5': '5' }
+        };
+
+        var toastTimer = null;
+        function showToast(message, isError) {
+            toastMessage.textContent = message;
+            toast.style.background = isError ? '#ef4444' : '#22c55e';
+            toast.classList.remove('-translate-y-[120%]', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function() {
+                toast.classList.add('-translate-y-[120%]', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 3200);
+        }
+
+        function escHtml(s) {
+            return String(s == null ? '' : s)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        var TAB_ORDER = ['image', 'manual', 'quick'];
+        var tabBar = document.getElementById('tabBar');
+        var tabIndicator = document.getElementById('tabIndicator');
+        var tabBtns = TAB_ORDER.map(function(t) { return document.querySelector('.tab-btn[data-tab="' + t + '"]'); });
+        var panes = { image: imageMode, manual: manualMode, quick: quickMode };
+
+        function tabMetrics() {
+            var gap = 3, inner = tabBar.clientWidth - 8, seg = (inner - gap * 2) / 3;
+            return { seg: seg, step: seg + gap };
+        }
+        function placeIndicator(x, animate) {
+            var m = tabMetrics();
+            tabIndicator.style.width = m.seg + 'px';
+            tabIndicator.style.transition = animate ? 'transform 0.28s cubic-bezier(0.3, 0.8, 0.3, 1)' : 'none';
+            tabIndicator.style.transform = 'translateX(' + x + 'px)';
+        }
+        function setActiveBtn(idx) {
+            tabBtns.forEach(function(b, i) { b.classList.toggle('active', i === idx); });
+        }
+        function switchTab(tab) {
+            var prev = currentMode;
+            currentMode = tab;
+            var idx = TAB_ORDER.indexOf(tab);
+            setActiveBtn(idx);
+            placeIndicator(idx * tabMetrics().step, true);
+            imageMode.classList.toggle('hidden', tab !== 'image');
+            manualMode.classList.toggle('hidden', tab !== 'manual');
+            quickMode.classList.toggle('hidden', tab !== 'quick');
+            contextBlock.classList.toggle('hidden', tab === 'quick');
+            if (prev !== tab) {
+                var p = panes[tab];
+                p.classList.remove('pane-in'); void p.offsetWidth; p.classList.add('pane-in');
+            }
+        }
+
+        var tabDrag = null;
+        tabBar.addEventListener('pointerdown', function(e) {
+            if (e.button > 0) return;
+            tabDrag = { startX: e.clientX, moved: false, rect: tabBar.getBoundingClientRect(), m: tabMetrics(), x: 0 };
+            try { tabBar.setPointerCapture(e.pointerId); } catch (err) {}
+        });
+        tabBar.addEventListener('pointermove', function(e) {
+            if (!tabDrag) return;
+            if (!tabDrag.moved && Math.abs(e.clientX - tabDrag.startX) < 6) return;
+            tabDrag.moved = true;
+            var m = tabDrag.m;
+            var x = e.clientX - tabDrag.rect.left - 4 - m.seg / 2;
+            x = Math.max(0, Math.min(2 * m.step, x));
+            tabDrag.x = x;
+            placeIndicator(x, false);
+            setActiveBtn(Math.round(x / m.step));
+        });
+        function endTabDrag(e, cancelled) {
+            if (!tabDrag) return;
+            var d = tabDrag; tabDrag = null;
+            try { tabBar.releasePointerCapture(e.pointerId); } catch (err) {}
+            if (cancelled) { switchTab(currentMode); return; }
+            var idx = d.moved ? Math.round(d.x / d.m.step) : Math.floor((e.clientX - d.rect.left - 4) / d.m.step);
+            idx = Math.max(0, Math.min(2, idx));
+            switchTab(TAB_ORDER[idx]);
+        }
+        tabBar.addEventListener('pointerup', function(e) { endTabDrag(e, false); });
+        tabBar.addEventListener('pointercancel', function(e) { endTabDrag(e, true); });
+        window.addEventListener('resize', function() { placeIndicator(TAB_ORDER.indexOf(currentMode) * tabMetrics().step, false); });
+        placeIndicator(0, false);
+        requestAnimationFrame(function() { placeIndicator(TAB_ORDER.indexOf(currentMode) * tabMetrics().step, false); });
+
+        function createSlot(sender, text) {
+            sender = sender || 'Karşı Taraf';
+            text = text || '';
+            var div = document.createElement('div');
+            div.className = 'slot-card';
+            div.innerHTML =
+                '<div class="sender-dd" data-value="' + escHtml(sender) + '">' +
+                    '<button type="button" class="sender-dd-btn no-callout">' +
+                        '<span class="sender-label">' + escHtml(sender) + '</span>' +
+                        '<i class="fa-solid fa-chevron-up chev text-[9px] opacity-50"></i>' +
+                    '</button>' +
+                    '<div class="sender-dd-menu">' +
+                        '<div class="sender-dd-opt' + (sender === 'Karşı Taraf' ? ' selected' : '') + '" data-val="Karşı Taraf">Karşı Taraf</div>' +
+                        '<div class="sender-dd-opt' + (sender === 'Ben' ? ' selected' : '') + '" data-val="Ben">Ben</div>' +
+                    '</div>' +
+                '</div>' +
+                '<input type="text" class="msg-input" placeholder="Mesaj..." value="' + escHtml(text) + '">' +
+                '<button type="button" class="remove-slot w-8 h-8 rounded-full flex items-center justify-center text-[#9aa0a6] no-callout"><i class="fa-solid fa-xmark text-xs"></i></button>';
+
+            var dd = div.querySelector('.sender-dd');
+            var btn = div.querySelector('.sender-dd-btn');
+            var menu = div.querySelector('.sender-dd-menu');
+            var label = div.querySelector('.sender-label');
+            btn.onclick = function(e) {
+                e.stopPropagation();
+                closeSenderMenus(menu);
+                var isOpen = menu.classList.toggle('open');
+                btn.classList.toggle('open', isOpen);
+            };
+            div.querySelectorAll('.sender-dd-opt').forEach(function(opt) {
+                opt.onclick = function(e) {
+                    e.stopPropagation();
+                    var val = opt.getAttribute('data-val');
+                    dd.setAttribute('data-value', val);
+                    label.textContent = val;
+                    div.querySelectorAll('.sender-dd-opt').forEach(function(o) {
+                        o.classList.toggle('selected', o.getAttribute('data-val') === val);
+                    });
+                    menu.classList.remove('open');
+                    btn.classList.remove('open');
+                };
+            });
+            div.querySelector('.remove-slot').onclick = function() {
+                if (slotsContainer.children.length > 2) div.remove();
+                else showToast('En az 2 kutu kalmalı.', true);
+            };
+            return div;
+        }
+        function closeSenderMenus(except) {
+            document.querySelectorAll('.sender-dd-menu.open').forEach(function(m) {
+                if (m !== except) m.classList.remove('open');
+            });
+            document.querySelectorAll('.sender-dd-btn.open').forEach(function(b) {
+                if (!except || b.nextElementSibling !== except) b.classList.remove('open');
+            });
+        }
+        document.addEventListener('click', function() { closeSenderMenus(); });
+        function initSlots() {
+            slotsContainer.innerHTML = '';
+            for (var i = 0; i < 4; i++) slotsContainer.appendChild(createSlot());
+        }
+        initSlots();
+        document.getElementById('addSlotBtn').onclick = function() {
+            slotsContainer.appendChild(createSlot());
+        };
+
+        function readImage(file) {
+            return new Promise(function(res) {
+                var r = new FileReader();
+                r.onload = function(e) {
+                    var d = e.target.result;
+                    var raw = { mime: file.type, b64: d.split(',')[1], src: d, name: file.name, size: file.size };
+                    var im = new Image();
+                    im.onload = function() {
+                        try {
+                            var w = im.width, h = im.height, k = Math.min(1, 1280 / Math.max(w, h));
+                            if (k >= 1 && file.size < 400000) { res(raw); return; }
+                            var c = document.createElement('canvas');
+                            c.width = Math.round(w * k); c.height = Math.round(h * k);
+                            c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+                            var u = c.toDataURL('image/jpeg', 0.82);
+                            res({ mime: 'image/jpeg', b64: u.split(',')[1], src: u, name: file.name, size: file.size });
+                        } catch (er) { res(raw); }
+                    };
+                    im.onerror = function() { res(raw); };
+                    im.src = d;
+                };
+                r.onerror = function() { res(null); };
+                r.readAsDataURL(file);
+            });
+        }
+        async function addFiles(files) {
+            var list = Array.prototype.slice.call(files || []).filter(function(f) { return f && f.type && f.type.indexOf('image/') === 0; });
+            if (!list.length) { showToast('Geçerli bir görsel seçin.', true); return; }
+            var room = MAX_IMAGES - currentImages.length;
+            if (room <= 0) { showToast('En fazla ' + MAX_IMAGES + ' görsel eklenebilir.', true); return; }
+            var over = list.length > room;
+            var got = await Promise.all(list.slice(0, room).map(readImage));
+            got.forEach(function(g) { if (g) currentImages.push(g); });
+            renderImages();
+            if (over) showToast('En fazla ' + MAX_IMAGES + ' görsel eklenebilir.', true);
+            else showToast(got.length > 1 ? got.length + ' görsel yüklendi' : 'Görsel yüklendi');
+        }
+        function renderImages() {
+            thumbGrid.innerHTML = '';
+            if (!currentImages.length) {
+                previewContainer.classList.add('hidden');
+                uploadPrompt.classList.remove('hidden');
+                fileNameEl.textContent = '';
+                return;
+            }
+            uploadPrompt.classList.add('hidden');
+            previewContainer.classList.remove('hidden');
+            currentImages.forEach(function(im, i) {
+                var d = document.createElement('div');
+                d.className = 'thumb';
+                var img = document.createElement('img');
+                img.src = im.src; img.alt = '';
+                var x = document.createElement('button');
+                x.type = 'button'; x.className = 'thumb-x no-callout';
+                x.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                x.onclick = function(e) { e.stopPropagation(); currentImages.splice(i, 1); renderImages(); };
+                d.appendChild(img); d.appendChild(x);
+                thumbGrid.appendChild(d);
+            });
+            if (currentImages.length < MAX_IMAGES) {
+                var a = document.createElement('button');
+                a.type = 'button'; a.className = 'thumb thumb-add no-callout';
+                a.innerHTML = '<i class="fa-solid fa-plus"></i><span>Ekle</span>';
+                a.onclick = function(e) { e.stopPropagation(); fileInput.click(); };
+                thumbGrid.appendChild(a);
+            }
+            fileNameEl.textContent = currentImages.length + ' / ' + MAX_IMAGES + ' görsel';
+        }
+        function clearImages() { currentImages = []; fileInput.value = ''; renderImages(); }
+        fileInput.addEventListener('change', function(e) {
+            if (e.target.files.length > 0) addFiles(e.target.files);
+            fileInput.value = '';
+        });
+        dropZone.addEventListener('dragover', function(e) { e.preventDefault(); dropZone.classList.add('drag'); });
+        dropZone.addEventListener('dragleave', function(e) { e.preventDefault(); dropZone.classList.remove('drag'); });
+        dropZone.addEventListener('drop', function(e) {
+            e.preventDefault(); dropZone.classList.remove('drag');
+            if (e.dataTransfer.files.length > 0) addFiles(e.dataTransfer.files);
+        });
+        window.addEventListener('paste', function(e) {
+            var items = (e.clipboardData && e.clipboardData.items) || [];
+            var files = [];
+            for (var i = 0; i < items.length; i++) {
+                if (items[i].type.indexOf('image') !== -1) {
+                    var f = items[i].getAsFile();
+                    if (f) files.push(f);
+                }
+            }
+            if (files.length) addFiles(files);
+        });
+
+        function resetToHome() {
+            resultsSection.classList.add('hidden');
+            loadingState.classList.add('hidden');
+            homeView.classList.remove('hidden');
+            clearImages();
+            document.getElementById('contextInput').value = '';
+            document.getElementById('quickInput').value = '';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function setSelectUI(key, val) {
+            var map = { style: 'styleLabel', length: 'lengthLabel', emoji: 'emojiLabel', closeness: 'closenessLabel', gender: 'genderLabel', relation: 'relationLabel', goal: 'goalLabel', humor: 'humorLabel', writing: 'writingLabel', question: 'questionLabel', count: 'countLabel' };
+            var labelEl = document.getElementById(map[key]);
+            if (labelEl) labelEl.textContent = (LABELS[key] && LABELS[key][val]) || val;
+            var menu = document.querySelector('.qs-menu[data-key="' + key + '"]');
+            if (!menu) return;
+            menu.querySelectorAll('.qs-opt').forEach(function(opt) {
+                opt.classList.toggle('selected', opt.getAttribute('data-val') === val);
+            });
+        }
+        function initQuickSettings() {
+            setSelectUI('style', localStorage.getItem('nextmove-style') || 'all');
+            setSelectUI('length', localStorage.getItem('nextmove-length') || 'medium');
+            setSelectUI('emoji', localStorage.getItem('nextmove-emoji') || 'low');
+            setSelectUI('closeness', localStorage.getItem('nextmove-closeness') || 'normal');
+            setSelectUI('gender', localStorage.getItem('nextmove-gender') || 'auto');
+            setSelectUI('relation', localStorage.getItem('nextmove-relation') || 'auto');
+            setSelectUI('goal', localStorage.getItem('nextmove-goal') || 'auto');
+            setSelectUI('humor', localStorage.getItem('nextmove-humor') || 'auto');
+            setSelectUI('writing', localStorage.getItem('nextmove-writing') || 'normal');
+            setSelectUI('question', localStorage.getItem('nextmove-question') || 'auto');
+            setSelectUI('count', localStorage.getItem('nextmove-count') || '4');
+        }
+        initQuickSettings();
+
+        function closeMenus() {
+            document.querySelectorAll('.qs-menu').forEach(function(m) { m.classList.remove('open'); });
+            document.querySelectorAll('.qs-btn').forEach(function(b) { b.classList.remove('open'); });
+        }
+        document.querySelectorAll('.qs-btn').forEach(function(btn) {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                var menu = document.getElementById(btn.getAttribute('data-menu'));
+                var wasOpen = menu.classList.contains('open');
+                closeMenus();
+                if (!wasOpen) {
+                    menu.classList.add('open');
+                    btn.classList.add('open');
+                }
+            });
+        });
+        document.querySelectorAll('.qs-opt').forEach(function(opt) {
+            opt.addEventListener('click', function(e) {
+                e.stopPropagation();
+                var menu = opt.closest('.qs-menu');
+                var key = menu.getAttribute('data-key');
+                var val = opt.getAttribute('data-val');
+                localStorage.setItem('nextmove-' + key, val);
+                setSelectUI(key, val);
+                closeMenus();
+            });
+        });
+        document.addEventListener('click', closeMenus);
+
+        function applySmartUI() {
+            var on = localStorage.getItem('nextmove-smart') === '1';
+            document.querySelector('.qs-grid').classList.toggle('smart', on);
+            document.getElementById('smartBtn').classList.toggle('on', on);
+            document.getElementById('smartHint').classList.toggle('hidden', !on);
+            if (on) closeMenus();
+        }
+        document.getElementById('smartBtn').addEventListener('click', function(e) {
+            e.stopPropagation();
+            localStorage.setItem('nextmove-smart', localStorage.getItem('nextmove-smart') === '1' ? '0' : '1');
+            applySmartUI();
+        });
+        applySmartUI();
+
+        function buildSystemPrompt() {
+            var style = localStorage.getItem('nextmove-style') || 'all';
+            var length = localStorage.getItem('nextmove-length') || 'medium';
+            var lengthNote = {
+                short: 'Cevaplar çok kısa olsun (1 cümle veya daha az).',
+                medium: 'Cevaplar orta uzunlukta olsun (1-2 cümle).',
+                long: 'Cevaplar daha detaylı olsun (2-3 cümle).'
+            }[length] || 'Cevaplar orta uzunlukta olsun.';
+            var emoji = localStorage.getItem('nextmove-emoji') || 'low';
+            var emojiNote = {
+                none: 'Hiç emoji kullanma.',
+                low: 'Emojiyi az kullan (en fazla 1 tane, gerekirse).',
+                high: 'Emojiyi bolca kullan.'
+            }[emoji] || '';
+            var closeness = localStorage.getItem('nextmove-closeness') || 'normal';
+            var closenessNote = {
+                coksamimi: 'Çok samimi ve sıcak ol, yakın arkadaş / flört dili kullan, samimiyeti yüksek tut.',
+                samimi: 'Samimi ve yakın olsun, rahat dil kullan.',
+                normal: 'Normal, dengeli bir yakınlık seviyesi kullan.',
+                mesafeli: 'Biraz mesafeli tut, fazla samimi olma.',
+                resmi: 'Resmi ve kibar tut, mesafeli dil kullan.'
+            }[closeness] || '';
+            var gender = localStorage.getItem('nextmove-gender') || 'auto';
+            var genderNote = {
+                auto: '',
+                female: 'Mesajlaştığın karşı taraf bir kadın; cevapları buna uygun yaz.',
+                male: 'Mesajlaştığın karşı taraf bir erkek; cevapları buna uygun yaz.'
+            }[gender] || '';
+            var relNote = { friend: 'Karşı taraf bir arkadaşın.', partner: 'Karşı taraf sevgilin / partnerin.', crush: 'Karşı taraf hoşlandığın biri.', family: 'Karşı taraf bir aile üyesi.', work: 'Karşı taraf iş veya okulla ilgili biri (patron, hoca, iş arkadaşı).', stranger: 'Karşı taraf yeni tanıştığın biri.' }[localStorage.getItem('nextmove-relation') || 'auto'] || '';
+            var goalNote = { meet: 'Amaç: tanışmak ve sohbeti sürdürmek.', date: 'Amaç: buluşma ayarlamak.', makeup: 'Amaç: barışmak ve tatsızlığı gidermek.', apology: 'Amaç: içtenlikle özür dilemek.', decline: 'Amaç: kibarca reddetmek.', close: 'Amaç: konuşmayı nazikçe kapatmak.' }[localStorage.getItem('nextmove-goal') || 'auto'] || '';
+            var humorNote = { none: 'Şaka yapma, ciddi ol.', light: 'Hafif bir mizah kat.', high: 'Bol espri ve mizah kullan.' }[localStorage.getItem('nextmove-humor') || 'auto'] || '';
+            var writingNote = { abbr: 'Mesajlaşma kısaltmaları kullan (slm, nbr, tmm gibi) ama anlaşılır kalsın.', lower: 'Tüm cümleleri küçük harfle yaz.', nopunct: 'Noktalama işaretlerini az kullan, cümle sonuna nokta koyma.', stretch: 'Kelimelerin bazı harflerini mesajlaşmadaki gibi uzatarak yaz (örnek: "selammmm nasilsinnnnn", "tamammmm", "ayyyy"). Hangi kelimelerin uzatılacağını, hangi harfin uzatılacağını ve kaç harf uzatılacağını sohbetin havasına, karşı tarafın yazış tarzına ve duyguya göre kendin belirle: heyecan, sevgi, sitem gibi duygu taşıyan kelimelerde daha çok uzat, her kelimeyi uzatma, her cevapta uzatma miktarı farklı olsun. Genelde sesli harfleri veya kelimenin son harfini uzat.' }[localStorage.getItem('nextmove-writing') || 'normal'] || '';
+            var questionNote = { ask: 'Her cevabın sonunda sohbeti sürdürecek kısa bir soru sor.', none: 'Cevaplarda soru sorma.' }[localStorage.getItem('nextmove-question') || 'auto'] || '';
+            var extraNotes = [relNote, goalNote, humorNote, writingNote, questionNote].filter(Boolean).join(' ');
+            var count = parseInt(localStorage.getItem('nextmove-count') || '4', 10) || 4;
+            if (count < 1) count = 1;
+            if (count > 5) count = 5;
+            var showReact = localStorage.getItem('nextmove-reactions') !== '0';
+            var smart = localStorage.getItem('nextmove-smart') === '1';
+            if (smart) count = 4;
+            var smartHead = 'Sen uzman bir sosyal strateji, flört ve iletişim koçusun (NextMove) ve AKILLI MOD açık: kullanıcı hiçbir ayar seçmedi, her şeye sen karar vereceksin.\n' +
+                'Önce sohbeti dikkatle çöz ve şunları kendi başına tahmin et: karşı tarafın kim olduğu (arkadaş, sevgili, hoşlanılan biri, aile, iş/okul, yabancı) ve cinsiyeti, aranızdaki yakınlık seviyesi, karşı tarafın ruh hali ve niyeti, konuşmanın amacı (tanışma, buluşma, barışma, özür, reddetme, konuyu kapatma, sohbeti sürdürme) ve ne kadar mizah uygun olduğu.\n' +
+                'Sonra bu çıkarımlara göre en iyi stratejiyi seç. Uzunluğu, emoji kullanımını, büyük/küçük harf ve noktalamayı sohbetteki mesajlaşma tarzına uydur; yapay ve fazla düzgün durma. Sohbeti canlı tutacaksa kısa bir soru ekle, gerekmiyorsa ekleme.\n' +
+                'Yanıtlar birbirinin kopyası olmasın: her biri farklı bir stratejiyle (örneğin sıcak, esprili, net, mesafeli, cesur) yazılsın ama hepsi tahmin ettiğin bağlama uysun. Emin olmadığın şeyi uydurma, belirsizse en doğal ve güvenli varsayımla ilerle.\n' +
+                '"analysis" alanında kısa bir analiz yap ve "Tahminim:" ile başlayan bir cümleyle neyi varsaydığını (karşı taraf, amaç, ton) özetle.\n\n';
+
+            var allStyles = [
+                { key: 'rahat', title: 'Rahat / Doğal' },
+                { key: 'esprili', title: 'Esprili / Witty' },
+                { key: 'kisa', title: 'Kısa / Net' },
+                { key: 'havali', title: 'Havalı / Mesafe Koyan' },
+                { key: 'flort', title: 'Flört / Çekici' }
+            ];
+
+            var styleInstruction;
+            if (style === 'all') {
+                styleInstruction = 'Farklı tarzlarda yanıt üret (Rahat, Esprili, Kısa, Havalı, Flört karışımı).';
+            } else {
+                var st = allStyles.find(function(s) { return s.key === style; });
+                styleInstruction = 'Sadece "' + (st ? st.title : style) + '" tarzında farklı varyasyonlar üret.';
+            }
+
+            return (smart ? smartHead : ('Sen uzman bir sosyal strateji, flört ve iletişim koçusun (NextMove). Gönderilen sohbet verisini dikkatle incele; konuşmanın bağlamını, tonunu ve dinamiklerini çöz. Karşı tarafın son mesajına karşılık verebilecek yanıtlar üret.\n' +
+                styleInstruction + '\n' + lengthNote + ' ' + emojiNote + ' ' + closenessNote + ' ' + genderNote + ' ' + extraNotes + '\n\n')) +
+                (showReact ? 'Her yanıt için karşı tarafın olası tepkilerini ve yüzdelik olasılıklarını (toplam 100) simüle et.\n\n' : 'Tepki simülasyonu yapma, counterResponses boş dizi olsun.\n\n') +
+                'Yanıtı kesinlikle JSON olarak üret:\n' +
+                '{"analysis":"...","responses":[{"toneKey":"...","toneTitle":"...","icon":"fa-comment","text":"...","counterResponses":[{"percentage":70,"reaction":"..."},{"percentage":20,"reaction":"..."},{"percentage":10,"reaction":"..."}]}]}\n' +
+                'responses dizisinde tam olarak ' + count + ' öğe olsun. Yanıt metinlerini (text) ve tepkileri (reaction) asla tırnak işaretiyle başlatma veya bitirme.';
+        }
+
+        var PROVIDERS = {
+            gemini: { name: 'Gemini', short: 'Gemini', ph: 'AIza...', models: [
+                { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash Lite', vision: true },
+                { id: 'gemini-3.6-flash', label: 'Gemini 3.6 Flash', vision: true },
+                { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash', vision: true } ] },
+            openai: { name: 'ChatGPT (OpenAI)', short: 'ChatGPT', ph: 'sk-...', url: 'https://api.openai.com/v1/chat/completions', models: [
+                { id: 'gpt-4o-mini', label: 'GPT-4o mini', vision: true },
+                { id: 'gpt-4o', label: 'GPT-4o', vision: true },
+                { id: 'gpt-4.1-mini', label: 'GPT-4.1 mini', vision: true } ] },
+            anthropic: { name: 'Claude (Anthropic)', short: 'Claude', ph: 'sk-ant-...', models: [
+                { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5', vision: true },
+                { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5', vision: true },
+                { id: 'claude-opus-5-5', label: 'Claude Opus 5.5', vision: true } ] },
+            groq: { name: 'Groq', short: 'Groq', ph: 'gsk_...', url: 'https://api.groq.com/openai/v1/chat/completions', models: [
+                { id: 'meta-llama/llama-4-scout-17b-16e-instruct', label: 'Llama 4 Scout', vision: true },
+                { id: 'llama-3.3-70b-versatile', label: 'Llama 3.3 70B', vision: false },
+                { id: 'llama-3.1-8b-instant', label: 'Llama 3.1 8B', vision: false } ] },
+            deepseek: { name: 'DeepSeek', short: 'DeepSeek', ph: 'sk-...', url: 'https://api.deepseek.com/chat/completions', models: [
+                { id: 'deepseek-chat', label: 'DeepSeek Chat', vision: false } ] },
+            mistral: { name: 'Mistral', short: 'Mistral', ph: 'API key', url: 'https://api.mistral.ai/v1/chat/completions', models: [
+                { id: 'mistral-small-latest', label: 'Mistral Small', vision: true },
+                { id: 'mistral-large-latest', label: 'Mistral Large', vision: true } ] },
+            xai: { name: 'Grok (xAI)', short: 'Grok', ph: 'xai-...', url: 'https://api.x.ai/v1/chat/completions', models: [
+                { id: 'grok-4', label: 'Grok 4', vision: true },
+                { id: 'grok-3-mini', label: 'Grok 3 mini', vision: false } ] },
+            openrouter: { name: 'OpenRouter', short: 'OpenRouter', ph: 'sk-or-...', url: 'https://openrouter.ai/api/v1/chat/completions', models: [
+                { id: 'openai/gpt-4o-mini', label: 'GPT-4o mini', vision: true },
+                { id: 'google/gemini-2.5-flash', label: 'Gemini 2.5 Flash', vision: true },
+                { id: 'meta-llama/llama-3.3-70b-instruct', label: 'Llama 3.3 70B', vision: false } ] },
+            cerebras: { name: 'Cerebras', short: 'Cerebras', ph: 'csk-...', url: 'https://api.cerebras.ai/v1/chat/completions', models: [
+                { id: 'llama-3.3-70b', label: 'Llama 3.3 70B', vision: false },
+                { id: 'llama3.1-8b', label: 'Llama 3.1 8B', vision: false } ] },
+            together: { name: 'Together AI', short: 'Together', ph: 'API key', url: 'https://api.together.xyz/v1/chat/completions', models: [
+                { id: 'meta-llama/Llama-4-Scout-17B-16E-Instruct', label: 'Llama 4 Scout', vision: true },
+                { id: 'meta-llama/Llama-3.3-70B-Instruct-Turbo', label: 'Llama 3.3 70B Turbo', vision: false } ] },
+            fireworks: { name: 'Fireworks AI', short: 'Fireworks', ph: 'fw_...', url: 'https://api.fireworks.ai/inference/v1/chat/completions', models: [
+                { id: 'accounts/fireworks/models/llama4-scout-instruct-basic', label: 'Llama 4 Scout', vision: true },
+                { id: 'accounts/fireworks/models/llama-v3p3-70b-instruct', label: 'Llama 3.3 70B', vision: false } ] },
+            cohere: { name: 'Cohere', short: 'Cohere', ph: 'API key', url: 'https://api.cohere.ai/compatibility/v1/chat/completions', noJson: true, models: [
+                { id: 'command-a-03-2025', label: 'Command A', vision: false },
+                { id: 'command-r-plus', label: 'Command R+', vision: false } ] },
+            custom: { name: 'Özel (OpenAI uyumlu)', short: 'Özel', ph: 'API key', custom: true, noJson: true, models: [] }
+        };
+        function getProvider() { var p = localStorage.getItem('nextmove-provider') || 'gemini'; return PROVIDERS[p] ? p : 'gemini'; }
+        function getCustomModelId() { return (localStorage.getItem('nextmove-custom-model') || '').trim(); }
+        function visionOK(p) {
+            if (p === 'custom') return true;
+            return PROVIDERS[p].models.some(function(m) { return m.vision; });
+        }
+        function keyOf(p) { return (localStorage.getItem('nextmove-key-' + p) || '').trim(); }
+        function isMulti() { return localStorage.getItem('nextmove-multi') === '1'; }
+        function isOn(p) { return localStorage.getItem('nextmove-active-' + p) !== '0'; }
+        function lockedProvider() {
+            var p = getProvider();
+            if (keyOf(p)) return p;
+            var f = Object.keys(PROVIDERS).filter(function(k) { return keyOf(k); })[0];
+            return f || null;
+        }
+        function activeList() {
+            if (!isMulti()) { var l = lockedProvider(); return l ? [l] : []; }
+            return Object.keys(PROVIDERS).filter(function(k) { return keyOf(k) && isOn(k); });
+        }
+        function roleOf(p) {
+            if (!visionOK(p)) return 'text';
+            var r = localStorage.getItem('nextmove-role-' + p) || 'all';
+            return (r === 'text' || r === 'image') ? r : 'all';
+        }
+        function pickProviders(needVision) {
+            var list = activeList();
+            if (!isMulti()) return needVision ? list.filter(visionOK) : list;
+            return list.filter(function(p) {
+                var r = roleOf(p);
+                return needVision ? (r !== 'text' && visionOK(p)) : (r !== 'image');
+            });
+        }
+
+        function stripQ(t) {
+            t = String(t == null ? '' : t).trim();
+            var pairs = [['"','"'],['\u201C','\u201D'],['\u201E','\u201C'],['\u00AB','\u00BB']];
+            var again = true;
+            while (again && t.length > 1) {
+                again = false;
+                for (var i = 0; i < pairs.length; i++) {
+                    if (t.charAt(0) === pairs[i][0] && t.charAt(t.length - 1) === pairs[i][1]) { t = t.slice(1, -1).trim(); again = true; break; }
+                }
+            }
+            return t.replace(/^["\u201C\u201D\u201E]+/, '').replace(/["\u201C\u201D]+$/, '').trim();
+        }
+        function mkErr(msg, status) { var e = new Error(msg); e.status = status || 0; return e; }
+        function isSkippable(e) {
+            var st = e.status || 0, m = e.message || '';
+            if ([404, 429, 500, 502, 503, 504].indexOf(st) > -1) return true;
+            return /not found|does not exist|no access|not have access|not supported|unsupported|decommission|deprecated|high demand|unavailable|overloaded|invalid model|unknown model|model_not_found|quota|rate limit/i.test(m);
+        }
+        function chatUrl(provider) {
+            if (provider === 'custom') {
+                var u = (localStorage.getItem('nextmove-custom-url') || '').trim().replace(/\/+$/, '');
+                return /\/chat\/completions$/.test(u) ? u : u + '/chat/completions';
+            }
+            return PROVIDERS[provider].url;
+        }
+        var BAD_MODEL = /embed|whisper|tts|audio|speech|image|imagen|dall|moderation|rerank|guard|realtime|transcribe|babbage|davinci|search|computer|robotics|live|veo|aqa|sora|codex|deep-research/i;
+        function discoverPicks(ids) {
+            function score(id) {
+                var n = 0;
+                if (/flash|mini|small|haiku|instant|lite|chat|turbo|sonnet|scout|70b|versatile/i.test(id)) n += 3;
+                if (/latest/i.test(id)) n += 1;
+                if (/preview|exp|beta|thinking|reasoner|opus|large|max|pro/i.test(id)) n -= 1;
+                return n;
+            }
+            return ids.filter(function(id) { return !BAD_MODEL.test(id); })
+                .sort(function(a, b) { var d = score(b) - score(a); return d !== 0 ? d : (a < b ? 1 : -1); })
+                .slice(0, 4);
+        }
+        async function listModels(provider, apiKey) {
+            var url, headers = {};
+            if (provider === 'gemini') {
+                url = 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=100';
+                headers['X-goog-api-key'] = apiKey;
+            } else if (provider === 'anthropic') {
+                url = 'https://api.anthropic.com/v1/models?limit=100';
+                headers = { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' };
+            } else {
+                url = chatUrl(provider).replace(/\/chat\/completions$/, '/models');
+                headers['Authorization'] = 'Bearer ' + apiKey;
+            }
+            var ctrl = new AbortController();
+            var tm = setTimeout(function() { ctrl.abort(); }, 6000);
+            try {
+                var r = await fetch(url, { headers: headers, signal: ctrl.signal });
+                if (!r.ok) return null;
+                var d = await r.json();
+                if (provider === 'gemini') {
+                    return (d.models || []).filter(function(m) { return (m.supportedGenerationMethods || []).indexOf('generateContent') > -1; })
+                        .map(function(m) { return m.name.replace(/^models\//, ''); }).filter(function(id) { return /^gemini/.test(id); });
+                }
+                return (d.data || []).map(function(m) { return m.id; });
+            } catch (e) { return null; } finally { clearTimeout(tm); }
+        }
+        async function buildAutoList(provider, apiKey, needVision) {
+            var P = PROVIDERS[provider];
+            var preset = P.models.filter(function(m) { return !needVision || m.vision; }).map(function(m) { return m.id; });
+            var ids = await listModels(provider, apiKey);
+            var list;
+            if (ids && ids.length) {
+                var okPreset = preset.filter(function(id) { return ids.indexOf(id) > -1; });
+                var extra = discoverPicks(ids).filter(function(id) { return okPreset.indexOf(id) < 0; });
+                list = okPreset.concat(extra);
+            } else {
+                list = preset.slice();
+            }
+            if (!list.length) list = P.models.map(function(m) { return m.id; });
+            return list;
+        }
+        async function requestModel(provider, apiKey, model, payload) {
+            var sys = (payload.systemInstruction && payload.systemInstruction.parts[0].text) || '';
+            var text = '', imgs = [];
+            payload.contents[0].parts.forEach(function(p) {
+                if (p.text) text += p.text;
+                if (p.inlineData) imgs.push(p.inlineData);
+            });
+            var url, headers, body, pick;
+            if (provider === 'gemini') {
+                url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent';
+                headers = { 'Content-Type': 'application/json', 'X-goog-api-key': apiKey };
+                body = payload;
+                pick = function(d) {
+                    var c = d.candidates && d.candidates[0];
+                    return c && c.content && c.content.parts && c.content.parts[0] && c.content.parts[0].text;
+                };
+            } else if (provider === 'anthropic') {
+                var cont = [];
+                imgs.forEach(function(img) { cont.push({ type: 'image', source: { type: 'base64', media_type: img.mimeType, data: img.data } }); });
+                cont.push({ type: 'text', text: text });
+                url = 'https://api.anthropic.com/v1/messages';
+                headers = { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' };
+                body = { model: model, max_tokens: 2000, system: sys, messages: [{ role: 'user', content: cont }] };
+                pick = function(d) { return d.content && d.content[0] && d.content[0].text; };
+            } else {
+                var content = text;
+                if (imgs.length) content = [{ type: 'text', text: text }].concat(imgs.map(function(img) { return { type: 'image_url', image_url: { url: 'data:' + img.mimeType + ';base64,' + img.data } }; }));
+                url = chatUrl(provider);
+                headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey };
+                body = { model: model, messages: [{ role: 'system', content: sys }, { role: 'user', content: content }] };
+                if (!PROVIDERS[provider].noJson) body.response_format = { type: 'json_object' };
+                pick = function(d) { return d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content; };
+            }
+            var resp, fast = false;
+            if (provider === 'gemini') {
+                body = JSON.parse(JSON.stringify(payload));
+                body.generationConfig = body.generationConfig || {};
+                body.generationConfig.thinkingConfig = { thinkingBudget: 0 };
+                fast = true;
+            } else if (provider === 'anthropic') {
+                body.max_tokens = 1200;
+            }
+            async function send(b) {
+                try {
+                    return await fetch(url, { method: 'POST', headers: headers, body: JSON.stringify(b) });
+                } catch (e) {
+                    throw mkErr('Bağlantı kurulamadı. Key ve adresi kontrol et.', 0);
+                }
+            }
+            resp = await send(body);
+            if (fast && resp.status === 400) resp = await send(payload);
+            var d = await resp.json().catch(function() { return {}; });
+            if (!resp.ok) {
+                var em = d.error && (d.error.message || (typeof d.error === 'string' ? d.error : '')) || d.message || ('HTTP ' + resp.status);
+                throw mkErr(String(em), resp.status);
+            }
+            var out = pick(d);
+            if (!out) throw mkErr('Yanıt oluşturulamadı.', 0);
+            return out;
+        }
+
+        async function runProvider(provider, payload, needVision) {
+            var apiKey = keyOf(provider);
+            var jsonText = null, used = null, lastErr = null, tried = {};
+            async function tryList(list) {
+                for (var i = 0; i < list.length; i++) {
+                    var m = list[i];
+                    if (!m || tried[m]) continue;
+                    tried[m] = 1;
+                    try {
+                        jsonText = (await requestModel(provider, apiKey, m, payload)).trim();
+                        used = m;
+                        return true;
+                    } catch (e) {
+                        lastErr = e;
+                        if (!isSkippable(e)) throw e;
+                    }
+                }
+                return false;
+            }
+            var customModel = (provider === 'custom') ? getCustomModelId() : '';
+            if (customModel) {
+                await tryList([customModel]);
+            } else {
+                var cacheKey = 'nextmove-auto-' + (needVision ? 'v-' : 't-') + provider;
+                var cached = localStorage.getItem(cacheKey);
+                if (cached) await tryList([cached]);
+                if (!jsonText) {
+                    var quick = PROVIDERS[provider].models.filter(function(m) { return !needVision || m.vision; }).map(function(m) { return m.id; });
+                    await tryList(quick);
+                }
+                if (!jsonText) {
+                    var list = await buildAutoList(provider, apiKey, needVision);
+                    if (!list.length) throw mkErr('Uygun model bulunamadı. API Key sayfasında model adını yaz.', 0);
+                    await tryList(list);
+                }
+                if (jsonText) localStorage.setItem(cacheKey, used);
+            }
+            if (!jsonText) {
+                var msg0 = (lastErr && lastErr.message) || 'Çalışan model bulunamadı.';
+                throw mkErr(msg0, 0);
+            }
+            if (jsonText.startsWith('```')) {
+                jsonText = jsonText.replace(/^```(?:json)?\n?/, '').replace(/\n?```$/, '');
+            }
+            var _i = jsonText.indexOf('{'), _j = jsonText.lastIndexOf('}');
+            if (_i > 0 || (_j > -1 && _j < jsonText.length - 1)) jsonText = jsonText.slice(_i, _j + 1);
+            return JSON.parse(jsonText);
+        }
+
+        async function callGeminiAPI(payload) {
+            var needVision = JSON.stringify(payload.contents[0].parts).indexOf('inlineData') > -1;
+            if (!Object.keys(PROVIDERS).some(function(k) { return keyOf(k); })) { showToast('Önce Ayarlar > API Key bölümünden key ekle.', true); return; }
+            var plist = pickProviders(needVision);
+            if (!plist.length) {
+                showToast(needVision ? 'Aktif yapay zeka görsel analizini desteklemiyor. Manuel veya Hızlı yaz modunu kullanabilirsin.' : 'Aktif yapay zeka yok. Ayarlar > API Key bölümünden aç.', true);
+                return;
+            }
+            homeView.classList.add('hidden');
+            loadingState.classList.remove('hidden');
+            resultsSection.classList.add('hidden');
+
+            try {
+                var data, failed = [];
+                if (plist.length === 1) {
+                    data = await runProvider(plist[0], payload, needVision);
+                } else {
+                    var settled = await Promise.all(plist.map(function(p) {
+                        return runProvider(p, payload, needVision).then(function(d) { return { p: p, d: d }; }, function(e) { return { p: p, e: e }; });
+                    }));
+                    var oks = settled.filter(function(x) { return x.d; });
+                    failed = settled.filter(function(x) { return x.e; });
+                    if (!oks.length) throw failed[0].e;
+                    data = { analysis: oks[0].d.analysis, responses: [] };
+                    oks.forEach(function(x) {
+                        (x.d.responses || []).forEach(function(r) { r.__ai = PROVIDERS[x.p].short; data.responses.push(r); });
+                    });
+                }
+
+                analysisText.textContent = data.analysis;
+                responseGrid.innerHTML = '';
+                (data.responses || []).forEach(function(resp) {
+                    var card = document.createElement('div');
+                    card.className = 'result-card p-4 flex flex-col gap-3';
+                    var sim = '';
+                    if (localStorage.getItem('nextmove-reactions') !== '0' && resp.counterResponses && resp.counterResponses.length) {
+                        sim = '<div class="inner-card rounded-2xl p-3 space-y-2">' +
+                            '<p class="text-[10px] font-semibold text-[#9aa0a6] uppercase tracking-wide">Olası tepkiler</p>' +
+                            resp.counterResponses.map(function(cr) {
+                                return '<div class="flex items-center justify-between gap-2 text-xs">' +
+                                    '<span class="truncate flex-grow">' + escHtml(stripQ(cr.reaction)) + '</span>' +
+                                    '<span class="font-semibold pct-badge px-2 py-0.5 rounded-full flex-shrink-0">%' + escHtml(cr.percentage) + '</span></div>';
+                            }).join('') + '</div>';
+                    }
+                    var iconName = String(resp.icon || 'fa-comment').replace(/[^a-z0-9-]/gi, '') || 'fa-comment';
+                    card.innerHTML =
+                        '<div class="flex items-center justify-between">' +
+                            '<div class="flex items-center gap-2">' +
+                                '<div class="w-8 h-8 rounded-full icon-circle flex items-center justify-center text-[#3b82f6]">' +
+                                    '<i class="fa-solid ' + escHtml(iconName) + ' text-sm"></i></div>' +
+                                '<span class="font-semibold text-sm">' + escHtml(resp.toneTitle) + '</span></div>' +
+                            '<div class="flex items-center gap-1.5">' + (resp.__ai ? '<span class="chip px-2.5 py-1">' + escHtml(resp.__ai) + '</span>' : '') + '<span class="chip px-2.5 py-1">' + escHtml(resp.toneKey) + '</span></div></div>' +
+                        '<div class="inner-card rounded-2xl p-3.5 text-sm leading-relaxed">' + escHtml(stripQ(resp.text)) + '</div>' +
+                        sim +
+                        '<button type="button" class="copy-btn btn-secondary w-full py-2.5 text-xs flex items-center justify-center gap-2 no-callout" data-text="' + encodeURIComponent(stripQ(resp.text)) + '">' +
+                            '<i class="fa-regular fa-copy"></i><span>Kopyala</span></button>';
+                    responseGrid.appendChild(card);
+                });
+
+                document.querySelectorAll('.copy-btn').forEach(function(btn) {
+                    btn.addEventListener('click', function() {
+                        var textToCopy = decodeURIComponent(this.getAttribute('data-text'));
+                        var self = this;
+                        navigator.clipboard.writeText(textToCopy).then(function() {
+                            showToast('Kopyalandı');
+                            var original = self.innerHTML;
+                            self.innerHTML = '<i class="fa-solid fa-check text-green-600"></i><span>Kopyalandı</span>';
+                            setTimeout(function() { self.innerHTML = original; }, 1800);
+                            if (localStorage.getItem('nextmove-autoclose') === '1') {
+                                setTimeout(function() { resetToHome(); }, 900);
+                            }
+                        }).catch(function() { showToast('Kopyalanamadı', true); });
+                    });
+                });
+
+                loadingState.classList.add('hidden');
+                resultsSection.classList.remove('hidden');
+                resultsSection.scrollIntoView({ behavior: 'auto' });
+                if (failed.length) showToast(failed.map(function(x) { return PROVIDERS[x.p].short; }).join(', ') + ' yanıt vermedi.', true);
+            } catch (error) {
+                console.error(error);
+                loadingState.classList.add('hidden');
+                homeView.classList.remove('hidden');
+                var msg = (error && error.message) ? error.message : 'Bilinmeyen hata';
+                showToast(msg.length > 70 ? msg.slice(0, 67) + '...' : msg, true);
+            }
+        }
+
+        var schema = {
+            type: 'OBJECT',
+            properties: {
+                analysis: { type: 'STRING' },
+                responses: {
+                    type: 'ARRAY',
+                    items: {
+                        type: 'OBJECT',
+                        properties: {
+                            toneKey: { type: 'STRING' },
+                            toneTitle: { type: 'STRING' },
+                            icon: { type: 'STRING' },
+                            text: { type: 'STRING' },
+                            counterResponses: {
+                                type: 'ARRAY',
+                                items: {
+                                    type: 'OBJECT',
+                                    properties: {
+                                        percentage: { type: 'NUMBER' },
+                                        reaction: { type: 'STRING' }
+                                    },
+                                    required: ['percentage', 'reaction']
+                                }
+                            }
+                        },
+                        required: ['toneKey', 'toneTitle', 'icon', 'text', 'counterResponses']
+                    }
+                }
+            },
+            required: ['analysis', 'responses']
+        };
+
+        document.getElementById('retryBtn').addEventListener('click', async function() {
+            if (!lastPayload) { showToast('Önce bir analiz yap.', true); return; }
+            await callGeminiAPI(lastPayload);
+        });
+
+        generateBtn.addEventListener('click', async function() {
+            var ctx = (document.getElementById('contextInput').value || '').trim();
+            var payload;
+
+            if (currentMode === 'image') {
+                if (!currentImages.length) { showToast('Önce görsel yükle.', true); return; }
+                if (activeList().length && !pickProviders(true).length) { showToast('Aktif yapay zeka görsel analizini desteklemiyor. Manuel veya Hızlı yaz modunu kullanabilirsin.', true); return; }
+                var text = currentImages.length > 1
+                    ? ('Bunlar aynı sohbete ait ' + currentImages.length + ' ekran görüntüsü (sırayla). Hepsini birlikte değerlendir, sohbeti baştan sona oku ve son mesaja uygun cevap seçeneklerini üret.')
+                    : 'Bu sohbeti analiz et ve uygun cevap seçeneklerini üret.';
+                if (ctx) text += '\n\nKullanıcının ek açıklaması (bağlam): ' + ctx;
+                payload = {
+                    contents: [{ role: 'user', parts: [{ text: text }].concat(currentImages.map(function(im) {
+                        return { inlineData: { mimeType: im.mime || 'image/png', data: im.b64 } };
+                    })) }],
+                    systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
+                    generationConfig: { responseMimeType: 'application/json', responseSchema: schema }
+                };
+            } else if (currentMode === 'manual') {
+                var messages = [];
+                slotsContainer.querySelectorAll('.slot-card').forEach(function(row) {
+                    var sender = row.querySelector('.sender-dd').getAttribute('data-value');
+                    var t = row.querySelector('.msg-input').value.trim();
+                    if (t) messages.push(sender + ': ' + t);
+                });
+                if (!messages.length) { showToast('En az bir mesaj yaz.', true); return; }
+                var userText = 'Aşağıdaki sohbeti incele. Karşı tarafın son mesajına yanıt üret:\n\n' + messages.join('\n');
+                if (ctx) userText += '\n\nKullanıcının ek açıklaması (bağlam): ' + ctx;
+                payload = {
+                    contents: [{ role: 'user', parts: [{ text: userText }] }],
+                    systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
+                    generationConfig: { responseMimeType: 'application/json', responseSchema: schema }
+                };
+            } else {
+                var q = (document.getElementById('quickInput').value || '').trim();
+                if (!q) { showToast('Durumu yaz.', true); return; }
+                var userText = 'Kullanıcı sohbet durumunu serbest metin olarak anlattı. Buna göre karşı tarafa verilebilecek yanıt seçenekleri üret:\n\n' + q;
+                payload = {
+                    contents: [{ role: 'user', parts: [{ text: userText }] }],
+                    systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
+                    generationConfig: { responseMimeType: 'application/json', responseSchema: schema }
+                };
+            }
+            lastPayload = payload;
+            await callGeminiAPI(payload);
+        });
+    </script>
+</body>
+</html>
