@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<!-- nm-flash-fix -->
+<script>(function(){try{var h=document.documentElement,m=localStorage.getItem('nextmove-theme-mode')||localStorage.getItem('nextmove-theme')||'system';var d=m==='dark'||(m==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);h.classList.add('nm-boot');if(d){h.classList.add('nm-dark');new MutationObserver(function(x,o){if(document.body){document.body.classList.add('dark');o.disconnect();}}).observe(h,{childList:true});}window.addEventListener('load',function(){requestAnimationFrame(function(){requestAnimationFrame(function(){h.classList.remove('nm-boot','nm-dark');});});});setTimeout(function(){h.classList.remove('nm-boot','nm-dark');},4000);}catch(e){}})();</script>
+<style>html.nm-dark{background:#121212;color-scheme:dark}html.nm-dark body{background:#121212!important;color:#e8eaed}html.nm-dark [class*="bg-[#f0f1f3]"],html.nm-dark [class*="bg-[#e8eaed]"],html.nm-dark .back,html.nm-dark .circle-btn,html.nm-dark #backBtn,html.nm-dark .settings-btn{background-color:#2c2c2e!important;color:#e8eaed!important}html.nm-dark .bg-white{background-color:#2c2c2e!important}html.nm-boot *,html.nm-boot *::before,html.nm-boot *::after{transition:none!important}</style>
+<meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ayarlar - NextMove</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            margin: 0; padding: 0; background: #ffffff; color: #1a1a1a; min-height: 100vh;
+            -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none;
+            transition: background 0.25s, color 0.25s;
+        }
+        body.dark { background: #121212; color: #e8eaed; }
+        input { user-select: text; -webkit-user-select: text; }
+        ::-webkit-scrollbar { width: 0; height: 0; }
+
+        .header-fixed {
+            position: sticky; top: 0; z-index: 40;
+            background: #ffffff; transition: background 0.25s;
+        }
+        body.dark .header-fixed { background: #121212; }
+
+        .btn-secondary {
+            background: #e8eaed; color: #3b3b3b; border-radius: 9999px;
+            font-weight: 600; border: none; cursor: pointer;
+        }
+        body.dark .btn-secondary { background: #2c2c2e; color: #e8eaed; }
+        #backBtn, #editProfileBtn { background: #f0f1f3; color: #5f6368; }
+        body.dark #backBtn, body.dark #editProfileBtn { background: #2c2c2e; color: #e8eaed; }
+        body.dark #offlineIconBg, body.dark #themeIconBg, body.dark #voiceIconBg, body.dark #feedbackIconBg, body.dark #keyIconBg, body.dark #aboutIconBg, body.dark #privacyIconBg, body.dark #ossIconBg, body.dark #announceIconBg, body.dark #perfIconBg { color: #b0b4ba; }
+        .btn-secondary:active { opacity: 0.85; }
+        .btn-danger {
+            background: #ef4444; color: #fff; border-radius: 9999px;
+            font-weight: 600; border: none; cursor: pointer;
+        }
+        .btn-danger:active { opacity: 0.85; }
+        .card { background: #f5f6f8; border-radius: 20px; }
+        .settings-group {
+            background: #f5f6f8; border-radius: 20px; overflow: hidden;
+        }
+        body.dark .settings-group { background: #1e1e1e; }
+        .settings-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 16px; gap: 12px;
+        }
+        .settings-row + .settings-row {
+            border-top: 1px solid rgba(0,0,0,0.06);
+        }
+        body.dark .settings-row + .settings-row {
+            border-top-color: rgba(255,255,255,0.08);
+        }
+        .about-text { padding: 0 16px 16px 16px; font-size: 13px; color: #5f6368; line-height: 1.55; }
+        body.dark .about-text { color: #9aa0a6; }
+        body.dark .card { background: #1e1e1e; }
+        .version-label {
+            text-align: center; font-size: 12px; color: #b0b3b8;
+            padding: 8px 0 4px; letter-spacing: 0.02em;
+        }
+        body.dark .version-label { color: #5f6368; }
+        .version-label { margin: 0; line-height: 1.4; }
+        .version-label + .version-label { padding-top: 0; margin-top: -4px; }
+
+        .bsheet-bg { touch-action: none; overscroll-behavior: contain; position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.45); opacity: 0; visibility: hidden; transition: opacity .22s ease, visibility 0s linear .22s; }
+        .bsheet-bg.show { opacity: 1; visibility: visible; transition: opacity .22s ease, visibility 0s; }
+        .bsheet { touch-action: none; position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 520px; background: #fff; border-radius: 26px 26px 0 0; padding: 10px 16px max(18px, env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform .28s cubic-bezier(.32,.72,0,1); }
+        .bsheet-bg.show .bsheet { transform: none; }
+        body.dark .bsheet { background: #1e1e1e; }
+        .bsheet .grab { width: 40px; height: 4px; border-radius: 9999px; background: rgba(128,128,128,.4); margin: 0 auto 12px; }
+        .bsheet .bs-title { font-size: 16px; font-weight: 600; padding: 2px 6px 10px; }
+        .bs-opt { display: flex; align-items: center; gap: 14px; width: 100%; padding: 13px 8px; border: none; background: none; color: inherit; font: inherit; font-size: 15px; font-weight: 500; text-align: left; border-radius: 14px; cursor: pointer; }
+        .bs-opt:active { background: rgba(128,128,128,.12); }
+        .bs-opt .bs-ic { width: 40px; height: 40px; border-radius: 50%; background: #e8eaed; color: #5f6368; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        body.dark .bs-opt .bs-ic { background: #2c2c2e; color: #e8eaed; }
+        .bs-opt.danger { color: #ef4444; }
+        .bs-opt.danger .bs-ic { background: rgba(239,68,68,.12); color: #ef4444; }
+        .avatar-wrap { position: relative; width: 88px; height: 88px; cursor: pointer; }
+        .avatar-ring img { width: 100%; height: 100%; object-fit: cover; }
+        .avatar-ring { overflow: hidden; align-items: stretch; }
+        .avatar-ring svg { display: block; }
+        .avatar-cam {
+            position: absolute; right: -2px; bottom: -2px; width: 30px; height: 30px; border-radius: 50%;
+            background: #fff; color: #111; border: 2px solid #e8eaed; display: flex; align-items: center; justify-content: center;
+            font-size: 13px; box-shadow: 0 1px 4px rgba(0,0,0,0.18);
+        }
+        body.dark .avatar-cam { background: #2c2c2e; color: #e8eaed; border-color: #121212; }
+        .avatar-ring {
+            width: 88px; height: 88px; border-radius: 50%;
+            background: #e8eaed; display: flex; align-items: center; justify-content: center;
+        }
+        body.dark .avatar-ring { background: #2c2c2e; }
+
+        .toggle {
+            width: 48px; height: 28px; border-radius: 9999px; background: #c5c9d1;
+            position: relative; transition: background 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+            flex-shrink: 0; cursor: pointer;
+        }
+        .toggle.on { background: #3b82f6; }
+        body.dark .toggle { background: #48484a; }
+        body.dark .toggle.on { background: #3b82f6; }
+        .toggle::after {
+            content: ''; position: absolute; width: 22px; height: 22px; border-radius: 50%;
+            background: #fff; top: 3px; left: 3px;
+            transition: transform 0.32s cubic-bezier(0.34, 1.45, 0.64, 1), width 0.18s ease;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.22);
+        }
+        .toggle:active::after { width: 25px; }
+        .toggle.on:active::after { transform: translateX(17px); }
+        .toggle.on::after { transform: translateX(20px); }
+
+        .overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 50;
+            display: flex; align-items: center; justify-content: center; padding: 16px;
+            padding-bottom: max(16px, env(safe-area-inset-bottom));
+            opacity: 0; visibility: hidden; pointer-events: none;
+            transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+            touch-action: none; overscroll-behavior: none;
+        }
+        .overlay.show { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.2s ease, visibility 0s; }
+        .overlay .sheet { transform: scale(0.95) translateY(8px); transition: transform 0.22s ease; }
+        .overlay.show .sheet { transform: none; }
+        #toast {
+            position: fixed; top: 16px; left: 16px; right: 16px; margin: 0 auto; max-width: 384px; z-index: 100;
+            padding: 12px 16px; border-radius: 16px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.15);
+            display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; color: #fff; background: #ef4444;
+            transform: translateY(-160%); opacity: 0; visibility: hidden; transition: transform .3s, opacity .3s, visibility .3s;
+        }
+        #toast.show { transform: translateY(0); opacity: 1; visibility: visible; }
+        .sheet {
+            width: 100%; max-width: 400px; background: #fff; border-radius: 24px;
+            padding: 24px 20px 20px; max-height: 85vh; overflow-y: auto;
+        }
+        body.dark .sheet { background: #1e1e1e; }
+        .name-input {
+            width: 100%; border: none; outline: none; background: #f5f6f8;
+            border-radius: 14px; padding: 14px 16px; font-size: 16px; font-weight: 500; color: #1a1a1a;
+        }
+        body.dark .name-input { background: #2c2c2e; color: #e8eaed; }
+    </style>
+<script src="gorunum.js"></script>
+<style>@media (pointer:coarse){input,textarea,select{font-size:16px!important}}</style>
+<link rel="stylesheet" href="tailwind.css">
+<style>html,body{touch-action:pan-x pan-y}</style>
+<script>document.addEventListener("gesturestart",function(e){e.preventDefault()},{passive:false});</script>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <header class="header-fixed w-full px-4 pt-4 pb-3 flex items-center">
+        <button aria-label="Geri" type="button" id="backBtn" class="w-11 h-11 rounded-full bg-[#f0f1f3] flex items-center justify-center text-[#5f6368] active:opacity-80" title="Geri">
+            <svg class="nm-back-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <span class="flex-1 text-left text-[18px] font-semibold ml-3">Ayarlar</span>
+        <button type="button" id="editProfileBtn" class="w-11 h-11 rounded-full bg-[#f0f1f3] flex items-center justify-center text-[#5f6368] active:opacity-80" title="Profili düzenle">
+            <i class="fa-solid fa-pen"></i>
+        </button>
+    </header>
+
+    <main class="w-full max-w-lg mx-auto px-4 pb-12 flex flex-col gap-6 flex-grow pt-2">
+
+        <div class="flex flex-col items-center gap-3 pt-2">
+            <div id="avatarBtn" class="avatar-wrap">
+                <div class="avatar-ring">
+                    <img id="avatarImg" class="hidden" alt="Profil resmi">
+                    <svg id="avatarDefault" viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                        <circle cx="50" cy="38" r="17" fill="#a3aab3"/>
+                        <path d="M16 100C16 76 30 64 50 64s34 12 34 36z" fill="#a3aab3"/>
+                    </svg>
+                </div>
+            </div>
+            <span id="displayName" class="text-[17px] font-semibold"></span>
+            <p id="bioText" class="text-sm text-[#9aa0a6] text-center px-4 whitespace-pre-line break-words"></p>
+        </div>
+
+        <div>
+        <div class="settings-group">
+            <!-- API Key -->
+            <div id="apiKeyCard" role="button" tabindex="0" class="settings-row cursor-pointer active:opacity-85">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 flex items-center justify-center text-[#5f6368] flex-shrink-0" id="keyIconBg">
+                        <i class="fa-solid fa-key text-[19px]"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-[15px] font-medium">API Key</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Görünüm -->
+            <div id="viewCard" role="button" tabindex="0" class="settings-row cursor-pointer active:opacity-85">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 flex items-center justify-center text-[#5f6368]" id="themeIconBg">
+                        <i class="fa-solid fa-palette text-[19px]"></i>
+                    </div>
+                    <p class="text-[15px] font-medium">Görünüm</p>
+                </div>
+            </div>
+
+            <div id="offlineCard" role="button" tabindex="0" class="settings-row cursor-pointer active:opacity-85" onclick="location.href='cevrimdisi.html'">
+                <div class="flex items-center gap-3">
+                    <div id="offlineIconBg" class="w-9 h-9 flex items-center justify-center text-[#5f6368]"><i class="fa-solid fa-cloud-arrow-down text-[19px]"></i></div>
+                    <p class="text-[15px] font-medium">Çevrimdışı</p>
+                </div>
+            </div>
+
+            <div id="voiceCard" role="button" tabindex="0" class="settings-row cursor-pointer active:opacity-85">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 flex items-center justify-center text-[#5f6368] flex-shrink-0" id="voiceIconBg">
+                        <i class="fa-solid fa-comments text-[19px]"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-[15px] font-medium">Konuşma tarzı</p>
+                    </div>
+                </div>
+            </div>
+            <div id="perfCard" role="button" tabindex="0" class="settings-row cursor-pointer active:opacity-85">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 flex items-center justify-center text-[#5f6368] flex-shrink-0" id="perfIconBg">
+                        <i class="fa-solid fa-gauge-high text-[19px]"></i>
+                    </div>
+                    <p class="text-[15px] font-medium">Performans</p>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <div>
+        <div class="settings-group">
+            <div id="feedbackCard" role="button" tabindex="0" class="settings-row cursor-pointer active:opacity-85">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 flex items-center justify-center text-[#5f6368] flex-shrink-0" id="feedbackIconBg">
+                        <i class="fa-solid fa-comment-dots text-[19px]"></i>
+                    </div>
+                    <p class="text-[15px] font-medium">Geri bildirim</p>
+                </div>
+            </div>
+            <div id="announceCard" role="button" tabindex="0" class="settings-row cursor-pointer active:opacity-85">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 flex items-center justify-center text-[#5f6368] flex-shrink-0" id="announceIconBg">
+                        <i class="fa-solid fa-bullhorn text-[19px]"></i>
+                    </div>
+                    <p class="text-[15px] font-medium">Duyurular</p>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <div>
+        <div class="settings-group">
+            <div id="aboutCard" role="button" tabindex="0" class="settings-row cursor-pointer active:opacity-85">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 flex items-center justify-center text-[#5f6368]" id="aboutIconBg">
+                        <i class="fa-solid fa-circle-question text-[19px]"></i>
+                    </div>
+                    <p class="text-[15px] font-medium">NextMove nedir</p>
+                </div>
+            </div>
+            <div id="privacyCard" role="button" tabindex="0" class="settings-row cursor-pointer active:opacity-85">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 flex items-center justify-center text-[#5f6368]" id="privacyIconBg">
+                        <i class="fa-solid fa-shield-halved text-[19px]"></i>
+                    </div>
+                    <p class="text-[15px] font-medium">Gizlilik politikası</p>
+                </div>
+            </div>
+            <div id="ossCard" role="button" tabindex="0" class="settings-row cursor-pointer active:opacity-85">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 flex items-center justify-center text-[#5f6368]" id="ossIconBg">
+                        <i class="fa-solid fa-code text-[19px]"></i>
+                    </div>
+                    <p class="text-[15px] font-medium">Açık kaynak lisansları</p>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <div>
+            <div class="settings-group">
+                <div id="clearCard" role="button" tabindex="0" class="settings-row cursor-pointer active:opacity-85">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 flex items-center justify-center flex-shrink-0" style="color:#ef4444">
+                            <i class="fa-solid fa-trash-can text-[19px]"></i>
+                        </div>
+                        <p class="text-[15px] font-medium" style="color:#ef4444">Tüm verileri temizle</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <p class="version-label" id="cihazIdRow" role="button" tabindex="0" aria-label="Sürüm ve cihaz ID'yi kopyala" style="cursor:pointer"><span id="surum">Sürüm: 0.0.2</span><br>Cihaz ID: <span id="cihazId"></span> <i id="cihazIdIcon" class="fa-regular fa-copy" aria-hidden="true"></i></p>
+<p class="version-label">© 2026 NextMove. Tüm hakları saklıdır.</p>
+<script>
+(async function () {
+  var el = document.getElementById('cihazId'), key = 'nextmove-device-id-v2', id = '';
+  try { id = localStorage.getItem(key) || ''; } catch (e) {}
+  if (!id) {
+    var ua = navigator.userAgent, model = '';
+    try { model = (await navigator.userAgentData.getHighEntropyValues(['model'])).model || ''; } catch (e) {}
+    var marka = /iPhone|iPad/.test(ua) ? 'APPLE'
+      : (/^SM-/i.test(model) || /SamsungBrowser/.test(ua)) ? 'SAMSUNG'
+      : /^V\d{4}/i.test(model) ? 'VIVO' : 'BILINMEYEN';
+    var sayilar = marka.split('').map(function (h) { return h.charCodeAt(0) - 64; }).join('-');
+    var d = new Date(), z = function (n) { return String(n).padStart(2, '0'); };
+    var zaman = [d.getFullYear(), z(d.getMonth() + 1), z(d.getDate()), z(d.getHours()), z(d.getMinutes()), z(d.getSeconds())].join('-');
+    var r = String(100000000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000000);
+    id = [sayilar, model.replace(/[^A-Za-z0-9-]/g, '') || 'MODELYOK', zaman, r].join('_');
+    try { localStorage.setItem(key, id); } catch (e) {}
+  }
+  el.style.wordBreak = 'break-all';
+  el.textContent = id;
+
+  var row = document.getElementById('cihazIdRow'), icon = document.getElementById('cihazIdIcon'), timer;
+  function kopyaMetni() { return document.getElementById('surum').textContent + '\nCihaz ID: ' + id; }
+  function eskiKopyala() {
+    var ta = document.createElement('textarea'), ok = false, metin = kopyaMetni();
+    ta.value = metin; ta.readOnly = true; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, metin.length);
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+    return ok;
+  }
+  async function kopyala() {
+    var ok = false;
+    try { await navigator.clipboard.writeText(kopyaMetni()); ok = true; } catch (e) { ok = eskiKopyala(); }
+    if (!ok) return;
+    icon.className = 'fa-solid fa-check';
+    clearTimeout(timer);
+    timer = setTimeout(function () { icon.className = 'fa-regular fa-copy'; }, 1500);
+  }
+  row.addEventListener('click', kopyala);
+  row.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); kopyala(); } });
+})();
+</script>
+    </main>
+
+    <div id="toast" role="alert"><i class="fa-solid fa-circle-exclamation"></i><span id="toastMsg"></span></div>
+
+    <div id="clearOverlay" class="overlay">
+        <div class="sheet">
+            <p class="text-[16px] font-semibold mb-1">Tüm veriler silinsin mi?</p>
+            <p class="text-sm text-[#9aa0a6] mb-5">Yazdığın her şey, ayarlar, profil, API key ve verdiğin izinler silinir. Uygulama baştan başlar ve izin ekranı yeniden gelir. Bu işlem geri alınamaz.</p>
+            <div class="flex gap-2">
+                <button type="button" id="clearCancel" class="btn-secondary flex-1 py-3 text-sm">İptal</button>
+                <button type="button" id="clearOk" class="btn-danger flex-1 py-3 text-sm">Temizle</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="profilresmi.js"></script>
+    <script src="profilduzenleme.js"></script>
+    <script>
+        const NAME_MAX = 20;
+        const KEYS = {
+            name: 'nextmove-name',
+            theme: 'nextmove-theme',
+            model: 'nextmove-model',
+            style: 'nextmove-style',
+            length: 'nextmove-length',
+            emoji: 'nextmove-emoji',
+            reactions: 'nextmove-reactions',
+            provider: 'nextmove-provider',
+            keyGemini: 'nextmove-key-gemini'
+        };
+
+        var PROVIDERS = {
+            gemini: { name: 'Gemini', short: 'Gemini' }
+        };
+        function getProvider() { var p = localStorage.getItem('nextmove-provider') || 'gemini'; return PROVIDERS[p] ? p : 'gemini'; }
+        function keyOf(p) { return (localStorage.getItem('nextmove-key-' + p) || '').trim(); }
+        function isMulti() { return false; }
+        function isOn(p) { return localStorage.getItem('nextmove-active-' + p) !== '0'; }
+        function lockedProvider() {
+            var p = getProvider();
+            if (keyOf(p)) return p;
+            var f = Object.keys(PROVIDERS).filter(function(k) { return keyOf(k); })[0];
+            return f || null;
+        }
+        function activeList() {
+            if (!isMulti()) { var l = lockedProvider(); return l ? [l] : []; }
+            return Object.keys(PROVIDERS).filter(function(k) { return keyOf(k) && isOn(k); });
+        }
+
+        function load() {
+            let name = localStorage.getItem(KEYS.name);
+            if (!name) {
+                name = 'User' + Math.floor(1000 + Math.random() * 9000);
+                localStorage.setItem(KEYS.name, name);
+            }
+            return {
+                name: name,
+                theme: localStorage.getItem(KEYS.theme) || 'light',
+                reactions: localStorage.getItem(KEYS.reactions) !== '0'
+            };
+        }
+
+        function applyTheme(theme) {
+            const dark = theme === 'dark';
+            document.body.classList.toggle('dark', dark);
+        }
+
+        function showBio() {
+            var b = (localStorage.getItem('nextmove-bio') || '').trim(), el = document.getElementById('bioText');
+            el.textContent = b; el.style.display = b ? '' : 'none';
+        }
+        window.addEventListener('pageshow', function(e) { if (e.persisted) applyTheme(load().theme); });
+        const s = load();
+        document.getElementById('displayName').textContent = s.name;
+        showBio();
+        applyTheme(s.theme);
+
+        document.getElementById('apiKeyCard').onclick = function() { location.href = 'apikey.html'; };
+
+        document.getElementById('backBtn').onclick = function() { location.href = 'NextMove.html'; };
+
+        /* Eski performans modu ayarını temizle */
+        try { localStorage.removeItem('nextmove-perf'); localStorage.removeItem('nextmove-notify-reply'); } catch (e) {}
+
+        function showAvatar() {
+            var d = ProfilResmi.get(), img = document.getElementById('avatarImg');
+            img.classList.toggle('hidden', !d);
+            document.getElementById('avatarDefault').style.display = d ? 'none' : '';
+            if (d) img.src = d;
+        }
+        showAvatar();
+        function refreshProfile() {
+            document.getElementById('displayName').textContent = localStorage.getItem(KEYS.name) || '';
+            showAvatar(); showBio();
+        }
+        document.getElementById('editProfileBtn').onclick = function() { ProfilDuzenleme.open(refreshProfile); };
+
+        var clearOverlay = document.getElementById('clearOverlay');
+        var clearPrevOverflow = '';
+        function openClear() {
+            clearPrevOverflow = document.body.style.overflow;
+            document.body.style.overflow = 'hidden';
+            clearOverlay.classList.add('show');
+        }
+        function closeClear() {
+            clearOverlay.classList.remove('show');
+            document.body.style.overflow = clearPrevOverflow || '';
+        }
+        document.getElementById('clearCard').onclick = openClear;
+        document.getElementById('clearCancel').onclick = closeClear;
+        /* Boş alana dokununca kapanmaz — sadece İptal / Temizle */
+        clearOverlay.addEventListener('touchmove', function(e) {
+            if (e.target === clearOverlay) e.preventDefault();
+        }, { passive: false });
+        document.getElementById('clearOk').onclick = async function() {
+            this.disabled = true;
+            try { localStorage.clear(); } catch (e) {}
+            try { sessionStorage.clear(); } catch (e) {}
+            try {
+                if (indexedDB.databases) {
+                    var dbs = await indexedDB.databases();
+                    await Promise.all(dbs.map(function(d) { return new Promise(function(res) { var r = indexedDB.deleteDatabase(d.name); r.onsuccess = r.onerror = r.onblocked = function() { res(); }; }); }));
+                } else { indexedDB.deleteDatabase('nextmove-db'); }
+            } catch (e) {}
+            try { if (window.caches) { var ks = await caches.keys(); await Promise.all(ks.map(function(k) { return caches.delete(k); })); } } catch (e) {}
+            try { if (navigator.serviceWorker) { var rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(function(r) { return r.unregister(); })); } } catch (e) {}
+            location.replace('index.html');
+        };
+
+        document.getElementById('voiceCard').onclick = function() { location.href = 'konusmatarzi.html'; };
+        document.getElementById('perfCard').onclick = function() { location.href = 'performans.html'; };
+        var toastTimer;
+        function betaToast(msg) {
+            var t = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            t.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function() { t.classList.remove('show'); }, 2500);
+        }
+        document.getElementById('feedbackCard').onclick = function() { betaToast('Geri bildirim özelliği Beta aşamasında, henüz kullanılamıyor.'); };
+        document.getElementById('announceCard').onclick = function() { betaToast('Duyurular özelliği Beta aşamasında, henüz kullanılamıyor.'); };
+        document.getElementById('viewCard').onclick = function() { location.href = 'gorunum.html'; };
+        document.getElementById('aboutCard').onclick = function() { location.href = 'nedir.html'; };
+        document.getElementById('privacyCard').onclick = function() { location.href = 'gizlilikpolitikasi.html'; };
+        document.getElementById('ossCard').onclick = function() { location.href = 'acikkaynaklisans.html'; };
+    </script>
+<script>
+/* Alt sayfadan dönünce ayarlarda kalınan yere git (yenilemede ve yeniden girişte en baştan) */
+(function () {
+    var KEY = 'nm-ayar-y';
+    function kutu() { return document.getElementById('nm-govde') || document.scrollingElement; }
+    document.querySelector('main').addEventListener('click', function (e) {
+        if (!e.target.closest('.settings-row')) return;
+        try { sessionStorage.setItem(KEY, kutu().scrollTop); } catch (err) {}
+    }, true);
+    var y = 0;
+    try {
+        var nav = performance.getEntriesByType('navigation')[0];
+        if (!nav || nav.type !== 'reload') y = +sessionStorage.getItem(KEY) || 0;
+        sessionStorage.removeItem(KEY);
+    } catch (e) {}
+    window.addEventListener('pageshow', function (e) { if (e.persisted) try { sessionStorage.removeItem(KEY); } catch (err) {} });
+    if (!y) return;
+    function git() { kutu().scrollTop = y; }
+    document.addEventListener('DOMContentLoaded', git);
+    window.addEventListener('load', function () { git(); requestAnimationFrame(function () { requestAnimationFrame(git); }); });
+})();
+</script>
+<script src="kayit.js"></script>
+</body>
+</html>

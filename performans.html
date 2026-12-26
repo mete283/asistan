@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<!-- nm-flash-fix -->
+<script>(function(){try{var h=document.documentElement,m=localStorage.getItem('nextmove-theme-mode')||localStorage.getItem('nextmove-theme')||'system';var d=m==='dark'||(m==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);h.classList.add('nm-boot');if(d){h.classList.add('nm-dark');new MutationObserver(function(x,o){if(document.body){document.body.classList.add('dark');o.disconnect();}}).observe(h,{childList:true});}window.addEventListener('load',function(){requestAnimationFrame(function(){requestAnimationFrame(function(){h.classList.remove('nm-boot','nm-dark');});});});setTimeout(function(){h.classList.remove('nm-boot','nm-dark');},4000);}catch(e){}})();</script>
+<style>html.nm-dark{background:#121212;color-scheme:dark}html.nm-dark body{background:#121212!important;color:#e8eaed}html.nm-dark [class*="bg-[#f0f1f3]"],html.nm-dark [class*="bg-[#e8eaed]"],html.nm-dark .back,html.nm-dark .circle-btn,html.nm-dark #backBtn,html.nm-dark .settings-btn{background-color:#2c2c2e!important;color:#e8eaed!important}html.nm-dark .bg-white{background-color:#2c2c2e!important}html.nm-boot *,html.nm-boot *::before,html.nm-boot *::after{transition:none!important}</style>
+<meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Performans - NextMove</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; margin: 0; background: #fff; color: #1a1a1a; min-height: 100vh; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body.dark { background: #121212; color: #e8eaed; }
+        .header-fixed { position: sticky; top: 0; z-index: 40; background: #fff; }
+        body.dark .header-fixed { background: #121212; }
+        #backBtn { background: #f0f1f3; color: #5f6368; }
+        body.dark #backBtn { background: #2c2c2e; color: #e8eaed; }
+        .card { background: #f5f6f8; border-radius: 20px; padding: 16px; }
+        body.dark .card { background: #1e1e1e; }
+        .sub { font-size: 12.5px; line-height: 1.55; color: #9aa0a6; }
+        .test-btn { background: #3b82f6; color: #fff; border: none; border-radius: 9999px; padding: 9px 18px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+        .test-btn:disabled { opacity: .45; }
+        .bar { height: 8px; border-radius: 9999px; background: rgba(128,128,128,.25); overflow: hidden; }
+        .bar div { height: 100%; width: 0; background: #3b82f6; }
+        .row { display: flex; justify-content: space-between; font-size: 13px; padding: 7px 0; }
+        .toggle { width: 48px; height: 28px; border-radius: 9999px; border: none; padding: 0; background: #c5c9d1; position: relative; flex-shrink: 0; cursor: pointer; transition: background .25s; }
+        body.dark .toggle { background: #48484a; }
+        .toggle.on, body.dark .toggle.on { background: #3b82f6; }
+        .toggle::after { content: ''; position: absolute; width: 22px; height: 22px; border-radius: 50%; background: #fff; top: 3px; left: 3px; transition: transform .25s; box-shadow: 0 1px 3px rgba(0,0,0,.22); }
+        .toggle.on::after { transform: translateX(20px); }
+        .locked { opacity: .4; }
+        .locked .toggle { pointer-events: none; }
+        #stage { position: fixed; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; opacity: .02; z-index: -1; }
+    </style>
+<script src="gorunum.js"></script>
+<style>@media (pointer:coarse){input,textarea,select{font-size:16px!important}}</style>
+<link rel="stylesheet" href="tailwind.css">
+<style>html,body{touch-action:pan-x pan-y}</style>
+<script>document.addEventListener("gesturestart",function(e){e.preventDefault()},{passive:false});</script>
+<style>.toggle{transition:background .28s cubic-bezier(.32,.72,0,1)!important}.toggle::after{transition:transform .32s cubic-bezier(.34,1.45,.64,1),width .18s ease!important}.toggle:active::after{width:25px}.toggle.on:active::after{transform:translateX(17px)}</style>
+</head>
+<body class="flex flex-col min-h-screen">
+    <header class="header-fixed w-full px-4 pt-4 pb-3 flex items-center">
+        <button aria-label="Geri" type="button" id="backBtn" class="w-11 h-11 rounded-full flex items-center justify-center active:opacity-80" title="Geri">
+            <svg class="nm-back-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <span class="flex-1 text-left text-[18px] font-semibold ml-3">Performans</span>
+    </header>
+    <main class="w-full max-w-lg mx-auto px-4 pb-12 flex flex-col gap-4 flex-grow pt-2">
+        <div class="card flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-3">
+                <p class="text-[15px] font-semibold">Cihaz performans testi</p>
+                <button type="button" class="test-btn" id="testBtn">Test et</button>
+            </div>
+            <p class="sub" id="status">Test birkaç saniye sürer. Test sırasında bu sayfadan ayrılma.</p>
+            <div class="bar" id="bar" hidden><div id="fill"></div></div>
+            <div id="details"></div>
+        </div>
+        <div class="card flex items-center justify-between gap-3 locked" id="modeCard">
+            <div>
+                <p class="text-[15px] font-medium"><i class="fa-solid fa-lock mr-2" id="lockIcon"></i>Performans modu</p>
+                <p class="sub" id="modeSub"></p>
+            </div>
+            <button type="button" class="toggle" id="modeToggle" role="switch" aria-checked="false" aria-label="Performans modu" disabled></button>
+        </div>
+        <p class="sub px-1">Performans modu animasyonları, geçiş efektlerini ve bulanıklığı kapatır. Yapay zekanın yanıt süresini değiştirmez.</p>
+    </main>
+    <div id="stage" aria-hidden="true"></div>
+    <script>
+        var R = 'nextmove-perf-result', M = 'nextmove-perf-mode';
+        function $(id) { return document.getElementById(id); }
+        function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+        function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+        function result() { try { return JSON.parse(get(R)); } catch (e) { return null; } }
+
+        function paint() {
+            var r = result(), open = !!(r && r.bad), on = open && get(M) === '1';
+            $('modeCard').classList.toggle('locked', !open);
+            $('modeToggle').disabled = !open;
+            $('modeToggle').classList.toggle('on', on);
+            $('modeToggle').setAttribute('aria-checked', on ? 'true' : 'false');
+            $('lockIcon').className = 'fa-solid mr-2 ' + (open ? 'fa-bolt' : 'fa-lock');
+            $('modeSub').textContent = !r ? 'Kilidi açmak için önce testi yap.' : (open ? (on ? 'Açık' : 'Kapalı') : 'Cihazın yeterince hızlı, bu moda gerek yok.');
+            if (!r) return;
+            $('status').textContent = r.bad ? 'Sonuç: Düşük performans. Performans modunun kilidi açıldı.' : 'Sonuç: İyi performans.';
+            $('testBtn').textContent = 'Tekrar test et';
+            $('bar').hidden = true;
+            $('details').innerHTML = '';
+            [['İşlemci testi', r.cpu + ' ms'], ['Sayfa çizimi', r.dom + ' ms'], ['Akıcılık', r.fps + ' kare/sn']].forEach(function (x) {
+                var d = document.createElement('div'); d.className = 'row';
+                d.innerHTML = '<span></span><b></b>';
+                d.firstChild.textContent = x[0]; d.lastChild.textContent = x[1];
+                $('details').appendChild(d);
+            });
+        }
+
+        function wait() { return new Promise(function (res) { setTimeout(res, 120); }); }
+        function cpuTest() {
+            var t = performance.now(), a = [], i;
+            for (i = 0; i < 200000; i++) a.push((i * 7919) % 100003);
+            a.sort(function (x, y) { return x - y; });
+            return Math.round(performance.now() - t);
+        }
+        function domTest() {
+            var s = $('stage'), t = performance.now();
+            for (var n = 0; n < 4; n++) {
+                s.innerHTML = new Array(1500).join('<span style="display:inline-block;padding:2px;border-radius:6px">nm</span>');
+                void s.offsetHeight;
+            }
+            s.innerHTML = '';
+            return Math.round(performance.now() - t);
+        }
+        function fpsTest() {
+            var s = $('stage'), boxes = [];
+            for (var i = 0; i < 150; i++) {
+                var b = document.createElement('div');
+                b.style.cssText = 'position:absolute;width:40px;height:40px;border-radius:12px;background:#3b82f6;box-shadow:0 4px 12px #000;left:' + (i * 37 % 90) + '%;top:' + (i * 53 % 90) + '%';
+                s.appendChild(b); boxes.push(b);
+            }
+            return new Promise(function (res) {
+                var start = 0, frames = 0;
+                requestAnimationFrame(function step(ts) {
+                    if (!start) start = ts; else frames++;
+                    boxes.forEach(function (b, i) { b.style.transform = 'translate(' + Math.sin(ts / 200 + i) * 30 + 'px,0)'; });
+                    if (ts - start < 2500) { $('fill').style.width = (40 + (ts - start) / 2500 * 60) + '%'; requestAnimationFrame(step); }
+                    else { s.innerHTML = ''; res(Math.round(frames * 1000 / (ts - start))); }
+                });
+            });
+        }
+        /* Puan yükseldikçe cihaz zayıf; 3 ve üzeri "kötü" sayılır */
+        function score(cpu, dom, fps) {
+            var p = 0, mem = navigator.deviceMemory, cores = navigator.hardwareConcurrency;
+            p += cpu > 300 ? 2 : (cpu > 180 ? 1 : 0);
+            p += dom > 300 ? 2 : (dom > 150 ? 1 : 0);
+            p += fps < 35 ? 3 : (fps < 50 ? 1 : 0);
+            if (mem) p += mem <= 2 ? 2 : (mem <= 3 ? 1 : 0);
+            if (cores && cores <= 4) p += 1;
+            return p;
+        }
+
+        $('testBtn').onclick = async function () {
+            var btn = this, left = false;
+            function hide() { if (document.hidden) left = true; }
+            document.addEventListener('visibilitychange', hide);
+            btn.disabled = true; btn.textContent = 'Test ediliyor...';
+            $('details').innerHTML = ''; $('status').textContent = 'Cihazın ölçülüyor...';
+            $('bar').hidden = false; $('fill').style.width = '10%'; await wait();
+            var cpu = cpuTest();
+            $('fill').style.width = '25%'; await wait();
+            var dom = domTest();
+            $('fill').style.width = '40%'; await wait();
+            var fps = await fpsTest();
+            document.removeEventListener('visibilitychange', hide);
+            btn.disabled = false;
+            if (left) {
+                btn.textContent = 'Tekrar test et'; $('fill').style.width = '0'; $('bar').hidden = true;
+                $('status').textContent = 'Test yarıda kaldı. Sayfadan ayrılmadan tekrar dene.';
+                return;
+            }
+            var bad = score(cpu, dom, fps) >= 3;
+            put(R, JSON.stringify({ bad: bad, cpu: cpu, dom: dom, fps: fps }));
+            if (!bad) put(M, '0');
+            Performans.apply(); paint();
+        };
+        $('modeToggle').onclick = function () { put(M, get(M) === '1' ? '0' : '1'); Performans.apply(); paint(); };
+        $('backBtn').onclick = function () { location.href = 'ayarlar.html'; };
+        paint();
+    </script>
+<script src="kayit.js"></script>
+</body>
+</html>

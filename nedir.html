@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<!-- nm-flash-fix -->
+<script>(function(){try{var h=document.documentElement,m=localStorage.getItem('nextmove-theme-mode')||localStorage.getItem('nextmove-theme')||'system';var d=m==='dark'||(m==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);h.classList.add('nm-boot');if(d){h.classList.add('nm-dark');new MutationObserver(function(x,o){if(document.body){document.body.classList.add('dark');o.disconnect();}}).observe(h,{childList:true});}window.addEventListener('load',function(){requestAnimationFrame(function(){requestAnimationFrame(function(){h.classList.remove('nm-boot','nm-dark');});});});setTimeout(function(){h.classList.remove('nm-boot','nm-dark');},4000);}catch(e){}})();</script>
+<style>html.nm-dark{background:#121212;color-scheme:dark}html.nm-dark body{background:#121212!important;color:#e8eaed}html.nm-dark [class*="bg-[#f0f1f3]"],html.nm-dark [class*="bg-[#e8eaed]"],html.nm-dark .back,html.nm-dark .circle-btn,html.nm-dark #backBtn,html.nm-dark .settings-btn{background-color:#2c2c2e!important;color:#e8eaed!important}html.nm-dark .bg-white{background-color:#2c2c2e!important}html.nm-boot *,html.nm-boot *::before,html.nm-boot *::after{transition:none!important}</style>
+<meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NextMove nedir - NextMove</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; margin: 0; background: #ffffff; color: #1a1a1a; min-height: 100vh; -webkit-tap-highlight-color: transparent; transition: background .25s, color .25s; }
+        body.dark { background: #121212; color: #e8eaed; }
+        ::-webkit-scrollbar { width: 0; height: 0; }
+        .header-fixed { position: sticky; top: 0; z-index: 40; background: #ffffff; }
+        body.dark .header-fixed { background: #121212; }
+        #backBtn { background: #f0f1f3; color: #5f6368; }
+        body.dark #backBtn { background: #2c2c2e; color: #e8eaed; }
+        .group { background: #f5f6f8; border-radius: 20px; padding: 18px 16px; }
+        body.dark .group { background: #1e1e1e; }
+        .ico { width: 22px; color: #5f6368; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        body.dark .ico { color: #e8eaed; }
+        .txt { font-size: 14px; line-height: 1.65; color: #5f6368; }
+        .txt + .txt { margin-top: 8px; }
+        .lead { font-size: 13px; line-height: 1.6; color: #9aa0a6; padding: 0 4px; }
+        .tag { display:inline-block; font-size: 12px; font-weight:600; padding: 3px 10px; border-radius: 9999px; background: rgba(59,130,246,.12); color:#3b82f6; margin: 0 6px 6px 0; }
+        body.dark .txt { color: #9aa0a6; }
+        .h { font-size: 15px; font-weight: 600; }
+    </style>
+<script src="gorunum.js"></script>
+<style>@media (pointer:coarse){input,textarea,select{font-size:16px!important}}</style>
+<link rel="stylesheet" href="tailwind.css">
+<style>html,body{touch-action:pan-x pan-y}</style>
+<script>document.addEventListener("gesturestart",function(e){e.preventDefault()},{passive:false});</script>
+</head>
+<body class="flex flex-col min-h-screen">
+    <header class="header-fixed w-full px-4 pt-4 pb-3 flex items-center">
+        <button aria-label="Geri" type="button" id="backBtn" class="w-11 h-11 rounded-full flex items-center justify-center active:opacity-80" title="Geri dön">
+            <svg class="nm-back-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <span class="flex-1 text-left text-[18px] font-semibold ml-3">NextMove nedir</span>
+    </header>
+    <main class="w-full max-w-lg mx-auto px-4 pb-12 flex flex-col gap-4 flex-grow pt-2">
+        <p class="lead">NextMove hakkında bilmen gereken her şey burada.</p>
+        <div class="group">
+            <div class="flex items-center gap-3 mb-2.5"><div class="ico"><i class="fa-solid fa-circle-info text-sm"></i></div><p class="h">NextMove nedir</p></div>
+            <p class="txt">NextMove, mesajlaşırken ne yazacağını bilemediğin anlarda yardımcı olan bir sohbet asistanıdır. Sohbetine bakar, konuşmanın havasını ve karşı tarafın tavrını anlar, sonra sana gönderebileceğin hazır yanıt önerileri sunar.</p>
+            <p class="txt">Yanıtlar farklı tonlarda gelir (rahat, esprili, kısa, havalı, flört gibi). Beğendiğini tek dokunuşla kopyalayıp sohbet uygulamana yapıştırabilirsin.</p>
+        </div>
+        <div class="group">
+            <div class="flex items-center gap-3 mb-2.5"><div class="ico"><i class="fa-solid fa-cloud-arrow-down text-sm"></i></div><p class="h">İnternetsiz kullanım</p></div>
+            <p class="txt">Ayarlar → Çevrimdışı sayfasında Yükle tuşuna bas, ardından Çevrimdışı kullanım tuşunu aç. İnternet olmasa da arayüz açılır; yanıt üretmek için internet gerekir.</p>
+            <p class="txt">Cihazda veri kaydını açarsan görsellerin, dosyan, yazıların ve kaldığın sayfa saklanır.</p>
+        </div>
+        <div class="group">
+            <div class="flex items-center gap-3 mb-2.5"><div class="ico"><i class="fa-solid fa-wand-magic-sparkles text-sm"></i></div><p class="h">Nasıl kullanılır?</p></div>
+            <p class="txt">Ana sayfada dört yöntemden birini seçebilirsin: ekran görüntüsü (en fazla 6 görsel) ya da sohbet dosyası (.txt veya .zip, en fazla 1) yükleyebilir, mesajları tek tek yazabilir ya da durumu kısaca yazabilirsin. Yüklediğin görsele veya dosyaya dokunarak önizleyebilirsin.</p>
+            <p class="txt">İstersen ekstra bağlam da yazabilirsin. Örneğin aranızdaki ilişkiyi, o gün olanları ya da ne istediğini belirtmek yanıtların daha isabetli olmasını sağlar. Sonra Cevap Üret tuşuna basman yeterli.</p>
+        </div>
+        <div class="group">
+            <div class="flex items-center gap-3 mb-2.5"><div class="ico"><i class="fa-solid fa-brain text-sm"></i></div><p class="h">Sonuç ekranında neler var?</p></div>
+            <p class="txt">Analiz: Sohbetin kısa bir yorumu ve durumun özeti.</p>
+            <p class="txt">Karşı tarafın duygusu: Mesajlardan sezilen duygular ve yüzde oranları.</p>
+            <p class="txt">Nasıl konuşmalısın?: Bu kişiyle şu an nasıl bir yol izlemen gerektiğine dair kısa öneriler.</p>
+            <p class="txt">Önerilen cevaplar: Her biri ayrı tonda, kopyalamaya hazır yanıtlar.</p>
+        </div>
+        <div class="group">
+            <div class="flex items-center gap-3 mb-2.5"><div class="ico"><i class="fa-solid fa-percent text-sm"></i></div><p class="h">Olası tepkiler</p></div>
+            <p class="txt">Her yanıt için karşı tarafın verebileceği muhtemel tepkiler yüzdeleriyle gösterilir. Böylece göndermeden önce yanıtın nasıl karşılanabileceğini görebilirsin.</p>
+            <p class="txt">Bu yüzdeler yapay zekanın tahminidir; kesin sonuç ya da garanti değildir. İstersen cevap ayarlarından kapatabilirsin.</p>
+        </div>
+        <div class="group">
+            <div class="flex items-center gap-3 mb-2.5"><div class="ico"><i class="fa-solid fa-rotate-right text-sm"></i></div><p class="h">Tekrar üret ve Tekrar analiz et</p></div>
+            <p class="txt">Bir yanıtı beğenmediysen kartın altındaki Tekrar üret tuşuna bas. Yalnızca o yanıt, aynı tonda yeni bir yanıt ve yeni olası tepkilerle değişir; diğer yanıtlar olduğu gibi kalır.</p>
+            <p class="txt">Tüm sonuçları baştan almak istersen en alttaki Tekrar analiz et tuşunu kullan. Yeni analiz ise seni ana sayfaya götürür ve yeni bir sohbet girmeni sağlar.</p>
+        </div>
+        <div class="group">
+            <div class="flex items-center gap-3 mb-2.5"><div class="ico"><i class="fa-solid fa-sliders text-sm"></i></div><p class="h">Sana göre şekillenir</p></div>
+            <p class="txt">Ana sayfadaki cevap ayarlarından yanıtları kendi tarzına uydurabilirsin: cevap stili, uzunluk, emoji kullanımı, yakınlık seviyesi, mizah, ilişki türü, amaç, hitap şekli, dil ve yanıt sayısı gibi seçenekler vardır.</p>
+            <p class="txt">Hiçbir şey seçmek istemezsen Akıllı mod her ayarı sohbete bakarak kendisi belirler.</p>
+        </div>
+        <div class="group">
+            <div class="flex items-center gap-3 mb-2.5"><div class="ico"><i class="fa-solid fa-key text-sm"></i></div><p class="h">API key neden gerekli?</p></div>
+            <p class="txt">NextMove, yanıtları Google Gemini yapay zekasıyla üretir. Bunun için Ayarlar bölümünden kendi Gemini API key bilgini eklemen gerekir. Key eklendikten sonra uygulama kullanıma hazırdır. Ücretsiz key’lerde kullanım sınırı vardır ve gönderdiklerin Google tarafından ürün geliştirmede kullanılabilir; ayrıntılar Gizlilik politikasında.</p>
+        </div>
+        <div class="group">
+            <div class="flex items-center gap-3 mb-2.5"><div class="ico"><i class="fa-solid fa-user text-sm"></i></div><p class="h">Profil ve görünüm</p></div>
+            <p class="txt">Ayarlar ekranında adını değiştirebilir, profil resmi ekleyip istediğin bölgeyi kırpabilir ve Görünüm bölümünden temayı ve yazı boyutunu ayarlayabilirsin.</p>
+        </div>
+        <div class="group">
+            <div class="flex items-center gap-3 mb-2.5"><div class="ico"><i class="fa-solid fa-triangle-exclamation text-sm"></i></div><p class="h">Unutma</p></div>
+            <p class="txt">NextMove bir öneri aracıdır. Yanıtlar her zaman doğru ya da senin için en uygun olmayabilir. Göndermeden önce metni oku, gerekirse düzenle ve son kararı kendin ver.</p>
+        </div>
+    </main>
+    <script>
+        try { if (localStorage.getItem('nextmove-theme') === 'dark') document.body.classList.add('dark'); } catch (e) {}
+        document.getElementById('backBtn').onclick = function() { location.href = 'ayarlar.html'; };
+    </script>
+<script src="kayit.js"></script>
+</body>
+</html>

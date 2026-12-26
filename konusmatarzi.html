@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<!-- nm-flash-fix -->
+<script>(function(){try{var h=document.documentElement,m=localStorage.getItem('nextmove-theme-mode')||localStorage.getItem('nextmove-theme')||'system';var d=m==='dark'||(m==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);h.classList.add('nm-boot');if(d){h.classList.add('nm-dark');new MutationObserver(function(x,o){if(document.body){document.body.classList.add('dark');o.disconnect();}}).observe(h,{childList:true});}window.addEventListener('load',function(){requestAnimationFrame(function(){requestAnimationFrame(function(){h.classList.remove('nm-boot','nm-dark');});});});setTimeout(function(){h.classList.remove('nm-boot','nm-dark');},4000);}catch(e){}})();</script>
+<style>html.nm-dark{background:#121212;color-scheme:dark}html.nm-dark body{background:#121212!important;color:#e8eaed}html.nm-dark [class*="bg-[#f0f1f3]"],html.nm-dark [class*="bg-[#e8eaed]"],html.nm-dark .back,html.nm-dark .circle-btn,html.nm-dark #backBtn,html.nm-dark .settings-btn{background-color:#2c2c2e!important;color:#e8eaed!important}html.nm-dark .bg-white{background-color:#2c2c2e!important}html.nm-boot *,html.nm-boot *::before,html.nm-boot *::after{transition:none!important}</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Konuşma tarzı - NextMove</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', sans-serif; background: #fff; color: #1a1a1a; min-height: 100vh; user-select: none; -webkit-tap-highlight-color: transparent; }
+body.dark { background: #121212; color: #e8eaed; }
+header { display: flex; align-items: center; gap: 12px; padding: 16px 16px 12px; position: sticky; top: 0; z-index: 40; background: #fff; }
+body.dark header { background: #121212; }
+.back { width: 44px; height: 44px; border-radius: 50%; border: none; background: #f0f1f3; color: #5f6368; font-size: 16px; cursor: pointer; }
+body.dark .back { background: #2c2c2e; color: #e8eaed; }
+h1 { font-size: 18px; font-weight: 600; flex: 1; }
+.save { border: none; border-radius: 9999px; background: #3b82f6; color: #fff; font: inherit; font-size: 14px; font-weight: 600; padding: 10px 18px; cursor: pointer; }
+.save:disabled { opacity: .4; pointer-events: none; }
+main { max-width: 512px; margin: 0 auto; padding: 8px 16px 48px; display: flex; flex-direction: column; gap: 14px; }
+.lead { font-size: 13px; line-height: 1.6; color: #9aa0a6; padding: 0 2px; }
+.card { background: #f5f6f8; border-radius: 20px; padding: 14px 16px; }
+body.dark .card { background: #1e1e1e; }
+textarea {
+    width: 100%; min-height: 180px; border: none; outline: none; resize: none;
+    background: transparent; color: inherit; font: inherit; font-size: 15px; line-height: 1.55;
+    user-select: text; -webkit-user-select: text;
+}
+textarea::placeholder { color: #9aa0a6; }
+.meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12px; color: #9aa0a6; padding: 0 2px; }
+.hint { font-size: 12.5px; line-height: 1.55; color: #9aa0a6; padding: 0 2px; }
+.examples { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+    border: none; border-radius: 9999px; padding: 8px 12px; font: inherit; font-size: 12px; font-weight: 600;
+    background: rgba(59,130,246,.12); color: #3b82f6; cursor: pointer;
+}
+body.dark .chip { background: rgba(59,130,246,.22); color: #93c5fd; }
+.chip:active { opacity: .8; }
+#toast {
+    position: fixed; top: 16px; left: 16px; right: 16px; margin: 0 auto; max-width: 384px;
+    transform: translateY(-120%); opacity: 0; pointer-events: none;
+    transition: transform .3s, opacity .3s; z-index: 60;
+    padding: 12px 16px; border-radius: 16px; box-shadow: 0 10px 15px -3px rgba(0,0,0,.15);
+    display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; color: #fff; background: #22c55e;
+}
+#toast.show { opacity: 1; transform: translateY(0); }
+</style>
+<script src="gorunum.js"></script>
+<style>@media (pointer:coarse){input,textarea,select{font-size:16px!important}}</style>
+<style>html,body{touch-action:pan-x pan-y}</style>
+<script>document.addEventListener("gesturestart",function(e){e.preventDefault()},{passive:false});</script>
+</head>
+<body>
+<header>
+<button type="button" class="back" title="Geri" onclick="location.href='ayarlar.html'"><svg class="nm-back-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M15 5l-7 7 7 7"/></svg></button>
+<h1>Konuşma tarzı</h1>
+<button type="button" class="save" id="saveBtn">Kaydet</button>
+</header>
+<main>
+<p class="lead">Nasıl yazdığını kısaca anlat. Yanıtlar bu tarza yaklaşır; senin gibi konuşmaya çalışır.</p>
+<div class="card">
+<textarea id="voice" maxlength="500" placeholder="Örn: Kısa yazarım"></textarea>
+</div>
+<div class="meta"><span id="count">0/500</span><button type="button" id="clearBtn" class="chip" style="background:transparent;color:#ef4444;padding:4px 8px">Temizle</button></div>
+<p class="hint">İpucu: Gerçek mesajlarından örnek cümleler yazmak da işe yarar. Boş bırakırsan bu ayar kullanılmaz.</p>
+</main>
+<div id="toast"><i class="fa-solid fa-circle-check"></i><span id="toastMsg">Kaydedildi</span></div>
+<script>
+var KEY = 'nextmove-voice', MAX = 500;
+var ta = document.getElementById('voice');
+var count = document.getElementById('count');
+var timer = null;
+function paint() {
+    var n = ta.value.length;
+    count.textContent = n + '/' + MAX;
+}
+function toast(msg) {
+    document.getElementById('toastMsg').textContent = msg || 'Kaydedildi';
+    var t = document.getElementById('toast');
+    t.classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(function () { t.classList.remove('show'); }, 1600);
+}
+try { ta.value = localStorage.getItem(KEY) || ''; } catch (e) {}
+paint();
+ta.oninput = paint;
+document.getElementById('saveBtn').onclick = function () {
+    try { localStorage.setItem(KEY, ta.value.trim().slice(0, MAX)); } catch (e) {}
+    toast('Kaydedildi');
+};
+document.getElementById('clearBtn').onclick = function () {
+    ta.value = '';
+    paint();
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    toast('Temizlendi');
+};
+</script>
+<script src="kayit.js"></script>
+</body>
+</html>

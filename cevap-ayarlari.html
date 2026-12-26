@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<!-- nm-flash-fix -->
+<script>(function(){try{var h=document.documentElement,m=localStorage.getItem('nextmove-theme-mode')||localStorage.getItem('nextmove-theme')||'system';var d=m==='dark'||(m==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);h.classList.add('nm-boot');if(d){h.classList.add('nm-dark');new MutationObserver(function(x,o){if(document.body){document.body.classList.add('dark');o.disconnect();}}).observe(h,{childList:true});}window.addEventListener('load',function(){requestAnimationFrame(function(){requestAnimationFrame(function(){h.classList.remove('nm-boot','nm-dark');});});});setTimeout(function(){h.classList.remove('nm-boot','nm-dark');},4000);}catch(e){}})();</script>
+<style>html.nm-dark{background:#121212;color-scheme:dark}html.nm-dark body{background:#121212!important;color:#e8eaed}html.nm-dark [class*="bg-[#f0f1f3]"],html.nm-dark [class*="bg-[#e8eaed]"],html.nm-dark .back,html.nm-dark .circle-btn,html.nm-dark #backBtn,html.nm-dark .settings-btn{background-color:#2c2c2e!important;color:#e8eaed!important}html.nm-dark .bg-white{background-color:#2c2c2e!important}html.nm-boot *,html.nm-boot *::before,html.nm-boot *::after{transition:none!important}</style>
+<meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cevap ayarları - NextMove</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            margin: 0; padding: 0; background: #ffffff; color: #1a1a1a; min-height: 100vh;
+            -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none;
+            transition: background 0.25s, color 0.25s;
+        }
+        body.dark { background: #121212; color: #e8eaed; }
+        ::-webkit-scrollbar { width: 0; height: 0; }
+
+        .header-fixed {
+            position: sticky; top: 0; z-index: 40;
+            background: #ffffff; transition: background 0.25s;
+        }
+        body.dark .header-fixed { background: #121212; }
+
+        .qs-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px 12px;
+        }
+        .qs-item {
+            position: relative;
+            min-width: 0;
+            transition: opacity 0.25s ease;
+        }
+        .qs-grid.smart .qs-item:not(.qs-smart-item) { opacity: 0.35; pointer-events: none; }
+        .smart-btn {
+            width: 100%; display: flex; align-items: center; justify-content: center; gap: 5px;
+            padding: 9px 10px; border-radius: 9999px; border: none; cursor: pointer;
+            background: rgba(59,130,246,0.13); color: #3b82f6;
+            font-size: 12px; font-weight: 600; white-space: nowrap;
+            transition: background 0.25s ease, color 0.25s ease, transform 0.15s ease;
+        }
+        .smart-btn:active { opacity: 0.85; transform: scale(0.98); }
+        .smart-btn.on { background: #3b82f6; color: #fff; }
+        #backBtn { background: #f0f1f3; color: #5f6368; }
+        body.dark #backBtn { background: #2c2c2e; color: #e8eaed; }
+        body.dark .smart-btn:not(.on) { background: rgba(59,130,246,0.22); }
+        .qs-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: #9aa0a6;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin-bottom: 4px;
+            padding-left: 2px;
+        }
+        .qs-btn {
+            width: 100%; display: flex; align-items: center; justify-content: space-between;
+            gap: 4px; padding: 11px 12px; border-radius: 12px;
+            background: #f5f6f8; border: none; cursor: pointer;
+            font-size: 13px; font-weight: 500; color: #1a1a1a;
+            transition: background 0.2s ease;
+        }
+        body.dark .qs-btn { background: #1e1e1e; color: #e8eaed; }
+        .qs-btn .qs-val {
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .qs-btn .chev {
+            font-size: 9px; color: #9aa0a6; flex-shrink: 0;
+            transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+        }
+        .qs-btn.open .chev { transform: rotate(180deg); }
+        .qs-menu {
+            position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 50;
+            background: #fff; border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12); overflow-x: hidden; overflow-y: auto; max-height: 240px; -webkit-overflow-scrolling: touch;
+            opacity: 0; visibility: hidden; pointer-events: none;
+            transform: translateY(-6px) scale(0.96); transform-origin: top center;
+            transition: opacity 0.22s cubic-bezier(0.32, 0.72, 0, 1),
+                        transform 0.22s cubic-bezier(0.32, 0.72, 0, 1),
+                        visibility 0s linear 0.22s;
+        }
+        body.dark .qs-menu { background: #2c2c2e; box-shadow: 0 8px 20px rgba(0,0,0,0.45); }
+        .qs-menu.open {
+            opacity: 1; visibility: visible; pointer-events: auto; transform: none;
+            transition: opacity 0.22s cubic-bezier(0.32, 0.72, 0, 1),
+                        transform 0.22s cubic-bezier(0.32, 0.72, 0, 1),
+                        visibility 0s;
+        }
+        .qs-opt {
+            padding: 10px 12px; font-size: 13px; font-weight: 500; cursor: pointer;
+            transition: background 0.15s ease;
+        }
+        .qs-opt:active { background: rgba(0,0,0,0.05); }
+        body.dark .qs-opt:active { background: rgba(255,255,255,0.07); }
+        .qs-opt.selected { background: rgba(59,130,246,0.12); color: #3b82f6; }
+        body.dark .qs-opt.selected { background: rgba(59,130,246,0.2); }
+
+        a, button, .no-callout { -webkit-touch-callout: none; user-select: none; }
+        select, button, input, textarea { outline: none !important; }
+        *:focus, *:focus-visible { outline: none !important; box-shadow: none; }
+    #languageMenu { max-height: 260px; overflow-y: auto; overscroll-behavior: contain; }
+</style>
+<script src="gorunum.js"></script>
+<style>@media (pointer:coarse){input,textarea,select{font-size:16px!important}}</style>
+<link rel="stylesheet" href="tailwind.css">
+<style>html,body{touch-action:pan-x pan-y}</style>
+<script>document.addEventListener("gesturestart",function(e){e.preventDefault()},{passive:false});</script>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <header class="header-fixed w-full px-4 pt-4 pb-3 flex items-center">
+        <button aria-label="Geri" type="button" id="backBtn" class="w-11 h-11 rounded-full bg-[#f0f1f3] flex items-center justify-center text-[#5f6368] active:opacity-80" title="Geri">
+            <svg class="nm-back-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <span class="flex-1 text-left text-[18px] font-semibold ml-3">Cevap ayarları</span>
+    </header>
+
+    <main class="w-full max-w-lg mx-auto px-4 pb-12 flex flex-col gap-4 flex-grow pt-2">
+
+        <div class="qs-grid">
+            <div class="qs-item">
+                <p class="qs-label">Karşı taraf</p>
+                <button type="button" class="qs-btn" data-menu="relationMenu" id="relationBtn">
+                    <span class="qs-val" id="relationLabel">Otomatik</span>
+                    <i class="fa-solid fa-chevron-up chev"></i>
+                </button>
+                <div id="relationMenu" class="qs-menu" data-key="relation">
+                    <div class="qs-opt" data-val="auto">Otomatik</div>
+                    <div class="qs-opt" data-val="friend">Arkadaş</div>
+                    <div class="qs-opt" data-val="partner">Sevgili</div>
+                    <div class="qs-opt" data-val="crush">Hoşlandığım</div>
+                    <div class="qs-opt" data-val="ex">Eski sevgili</div>
+                    <div class="qs-opt" data-val="family">Aile</div>
+                    <div class="qs-opt" data-val="work">İş / Okul</div>
+                    <div class="qs-opt" data-val="boss">Patron / Hoca</div>
+                    <div class="qs-opt" data-val="acquaintance">Tanıdık</div>
+                    <div class="qs-opt" data-val="stranger">Yeni tanıştığım</div>
+                    <div class="qs-opt" data-val="group">Grup sohbeti</div>
+                </div>
+            </div>
+            <div class="qs-item">
+                <p class="qs-label">Amaç</p>
+                <button type="button" class="qs-btn" data-menu="goalMenu" id="goalBtn">
+                    <span class="qs-val" id="goalLabel">Otomatik</span>
+                    <i class="fa-solid fa-chevron-up chev"></i>
+                </button>
+                <div id="goalMenu" class="qs-menu" data-key="goal">
+                    <div class="qs-opt" data-val="auto">Otomatik</div>
+                    <div class="qs-opt" data-val="meet">Tanışma</div>
+                    <div class="qs-opt" data-val="continue">Sohbeti sürdürme</div>
+                    <div class="qs-opt" data-val="reopen">Sohbeti yeniden açma</div>
+                    <div class="qs-opt" data-val="flirt">Flört etme</div>
+                    <div class="qs-opt" data-val="date">Buluşma</div>
+                    <div class="qs-opt" data-val="makeup">Barışma</div>
+                    <div class="qs-opt" data-val="apology">Özür</div>
+                    <div class="qs-opt" data-val="complain">Sitem / Hesap sorma</div>
+                    <div class="qs-opt" data-val="miss">Özlem belirtme</div>
+                    <div class="qs-opt" data-val="support">Destek olma</div>
+                    <div class="qs-opt" data-val="thanks">Teşekkür</div>
+                    <div class="qs-opt" data-val="congrats">Tebrik</div>
+                    <div class="qs-opt" data-val="request">Rica / Yardım isteme</div>
+                    <div class="qs-opt" data-val="boundary">Sınır koyma</div>
+                    <div class="qs-opt" data-val="decline">Reddetme</div>
+                    <div class="qs-opt" data-val="close">Kapatma</div>
+                </div>
+            </div>
+            <div class="qs-item">
+                <p class="qs-label">Cevap stili</p>
+                <button type="button" class="qs-btn" data-menu="styleMenu" id="styleBtn">
+                    <span class="qs-val" id="styleLabel">Hepsi</span>
+                    <i class="fa-solid fa-chevron-up chev"></i>
+                </button>
+                <div id="styleMenu" class="qs-menu" data-key="style">
+                    <div class="qs-opt" data-val="all">Hepsi</div>
+                    <div class="qs-opt" data-val="auto">Otomatik</div>
+                    <div class="qs-opt" data-val="rahat">Rahat</div>
+                    <div class="qs-opt" data-val="esprili">Esprili</div>
+                    <div class="qs-opt" data-val="kisa">Kısa</div>
+                    <div class="qs-opt" data-val="havali">Havalı</div>
+                    <div class="qs-opt" data-val="flort">Flört</div>
+                    <div class="qs-opt" data-val="sicak">Sıcak / Samimi</div>
+                    <div class="qs-opt" data-val="romantik">Romantik</div>
+                    <div class="qs-opt" data-val="ciddi">Ciddi / Olgun</div>
+                    <div class="qs-opt" data-val="destek">Destekleyici</div>
+                    <div class="qs-opt" data-val="cesur">Cesur / Net</div>
+                </div>
+            </div>
+            <div class="qs-item">
+                <p class="qs-label">Yakınlık</p>
+                <button type="button" class="qs-btn" data-menu="closenessMenu" id="closenessBtn">
+                    <span class="qs-val" id="closenessLabel">Normal</span>
+                    <i class="fa-solid fa-chevron-up chev"></i>
+                </button>
+                <div id="closenessMenu" class="qs-menu" data-key="closeness">
+                    <div class="qs-opt" data-val="auto">Otomatik</div>
+                    <div class="qs-opt" data-val="coksamimi">Çok samimi</div>
+                    <div class="qs-opt" data-val="samimi">Samimi</div>
+                    <div class="qs-opt" data-val="normal">Normal</div>
+                    <div class="qs-opt" data-val="mesafeli">Mesafeli</div>
+                    <div class="qs-opt" data-val="resmi">Resmi</div>
+                </div>
+            </div>
+            <div class="qs-item">
+                <p class="qs-label">Cevap adedi</p>
+                <button type="button" class="qs-btn" data-menu="countMenu" id="countBtn">
+                    <span class="qs-val" id="countLabel">4</span>
+                    <i class="fa-solid fa-chevron-up chev"></i>
+                </button>
+                <div id="countMenu" class="qs-menu" data-key="count">
+                    <div class="qs-opt" data-val="auto">Otomatik</div>
+                    <div class="qs-opt" data-val="1">1</div>
+                    <div class="qs-opt" data-val="2">2</div>
+                    <div class="qs-opt" data-val="3">3</div>
+                    <div class="qs-opt" data-val="4">4</div>
+                    <div class="qs-opt" data-val="5">5</div>
+                </div>
+            </div>
+            <div class="qs-item">
+                <p class="qs-label">Yazım</p>
+                <button type="button" class="qs-btn" data-menu="writingMenu" id="writingBtn">
+                    <span class="qs-val" id="writingLabel">Normal</span>
+                    <i class="fa-solid fa-chevron-up chev"></i>
+                </button>
+                <div id="writingMenu" class="qs-menu" data-key="writing">
+                    <div class="qs-opt" data-val="auto">Otomatik</div>
+                    <div class="qs-opt" data-val="normal">Normal</div>
+                    <div class="qs-opt" data-val="formal">Özenli</div>
+                    <div class="qs-opt" data-val="abbr">Kısaltmalı</div>
+                    <div class="qs-opt" data-val="lower">Küçük harf</div>
+                    <div class="qs-opt" data-val="nopunct">Noktasız</div>
+                    <div class="qs-opt" data-val="stretch">Uzatarak</div>
+                    <div class="qs-opt" data-val="slang">Günlük / Argo</div>
+                </div>
+            </div>
+            <div class="qs-item">
+                <p class="qs-label">Mizah</p>
+                <button type="button" class="qs-btn" data-menu="humorMenu" id="humorBtn">
+                    <span class="qs-val" id="humorLabel">Otomatik</span>
+                    <i class="fa-solid fa-chevron-up chev"></i>
+                </button>
+                <div id="humorMenu" class="qs-menu" data-key="humor">
+                    <div class="qs-opt" data-val="auto">Otomatik</div>
+                    <div class="qs-opt" data-val="none">Yok</div>
+                    <div class="qs-opt" data-val="light">Hafif</div>
+                    <div class="qs-opt" data-val="high">Bol</div>
+                    <div class="qs-opt" data-val="sarcasm">İronik</div>
+                    <div class="qs-opt" data-val="cute">Tatlı</div>
+                </div>
+            </div>
+            <div class="qs-item">
+                <p class="qs-label">Yanıt uzunluğu</p>
+                <button type="button" class="qs-btn" data-menu="lengthMenu" id="lengthBtn">
+                    <span class="qs-val" id="lengthLabel">Orta</span>
+                    <i class="fa-solid fa-chevron-up chev"></i>
+                </button>
+                <div id="lengthMenu" class="qs-menu" data-key="length">
+                    <div class="qs-opt" data-val="auto">Otomatik</div>
+                    <div class="qs-opt" data-val="short">Kısa</div>
+                    <div class="qs-opt" data-val="medium">Orta</div>
+                    <div class="qs-opt" data-val="long">Uzun</div>
+                </div>
+            </div>
+            <div class="qs-item">
+                <p class="qs-label">Emoji</p>
+                <button type="button" class="qs-btn" data-menu="emojiMenu" id="emojiBtn">
+                    <span class="qs-val" id="emojiLabel">Az</span>
+                    <i class="fa-solid fa-chevron-up chev"></i>
+                </button>
+                <div id="emojiMenu" class="qs-menu" data-key="emoji">
+                    <div class="qs-opt" data-val="auto">Otomatik</div>
+                    <div class="qs-opt" data-val="none">Yok</div>
+                    <div class="qs-opt" data-val="low">Az</div>
+                    <div class="qs-opt" data-val="high">Çok</div>
+                </div>
+            </div>
+            <div class="qs-item">
+                <p class="qs-label">Cinsiyet</p>
+                <button type="button" class="qs-btn" data-menu="genderMenu" id="genderBtn">
+                    <span class="qs-val" id="genderLabel">Otomatik</span>
+                    <i class="fa-solid fa-chevron-up chev"></i>
+                </button>
+                <div id="genderMenu" class="qs-menu" data-key="gender">
+                    <div class="qs-opt" data-val="auto">Otomatik</div>
+                    <div class="qs-opt" data-val="female">Kadın</div>
+                    <div class="qs-opt" data-val="male">Erkek</div>
+                </div>
+            </div>
+            <div class="qs-item">
+                <p class="qs-label">Soru</p>
+                <button type="button" class="qs-btn" data-menu="questionMenu" id="questionBtn">
+                    <span class="qs-val" id="questionLabel">Otomatik</span>
+                    <i class="fa-solid fa-chevron-up chev"></i>
+                </button>
+                <div id="questionMenu" class="qs-menu" data-key="question">
+                    <div class="qs-opt" data-val="auto">Otomatik</div>
+                    <div class="qs-opt" data-val="ask">Soru sorsun</div>
+                    <div class="qs-opt" data-val="none">Sormasın</div>
+                </div>
+            </div>
+            <div class="qs-item">
+                <p class="qs-label">Ruh hali / Ton</p>
+                <button type="button" class="qs-btn" data-menu="moodMenu" id="moodBtn">
+                    <span class="qs-val" id="moodLabel">Otomatik</span>
+                    <i class="fa-solid fa-chevron-up chev"></i>
+                </button>
+                <div id="moodMenu" class="qs-menu" data-key="mood">
+                    <div class="qs-opt" data-val="auto">Otomatik</div>
+                    <div class="qs-opt" data-val="happy">Neşeli</div>
+                    <div class="qs-opt" data-val="calm">Sakin</div>
+                    <div class="qs-opt" data-val="romantic">Romantik</div>
+                    <div class="qs-opt" data-val="playful">Oyuncu</div>
+                    <div class="qs-opt" data-val="serious">Ciddi</div>
+                    <div class="qs-opt" data-val="hurt">Kırgın</div>
+                    <div class="qs-opt" data-val="firm">Kararlı</div>
+                </div>
+            </div>
+            <div class="qs-item">
+                <p class="qs-label">Sohbet durumu</p>
+                <button type="button" class="qs-btn" data-menu="situationMenu" id="situationBtn">
+                    <span class="qs-val" id="situationLabel">Otomatik</span>
+                    <i class="fa-solid fa-chevron-up chev"></i>
+                </button>
+                <div id="situationMenu" class="qs-menu" data-key="situation">
+                    <div class="qs-opt" data-val="auto">Otomatik</div>
+                    <div class="qs-opt" data-val="new">Yeni sohbet</div>
+                    <div class="qs-opt" data-val="good">Sohbet güzel gidiyor</div>
+                    <div class="qs-opt" data-val="late">Cevap gecikti</div>
+                    <div class="qs-opt" data-val="ghost">Cevapsız kaldım</div>
+                    <div class="qs-opt" data-val="cold">Sohbet soğudu</div>
+                    <div class="qs-opt" data-val="fight">Tartışma var</div>
+                    <div class="qs-opt" data-val="mistake">Hata bende</div>
+                </div>
+            </div>
+            <div class="qs-item">
+                <p class="qs-label">Hitap</p>
+                <button type="button" class="qs-btn" data-menu="addressMenu" id="addressBtn">
+                    <span class="qs-val" id="addressLabel">Otomatik</span>
+                    <i class="fa-solid fa-chevron-up chev"></i>
+                </button>
+                <div id="addressMenu" class="qs-menu" data-key="address">
+                    <div class="qs-opt" data-val="auto">Otomatik</div>
+                    <div class="qs-opt" data-val="sen">Sen</div>
+                    <div class="qs-opt" data-val="siz">Siz</div>
+                </div>
+            </div>
+            <div class="qs-item">
+                <p class="qs-label">Cevap dili</p>
+                <button type="button" class="qs-btn" data-menu="languageMenu" id="languageBtn">
+                    <span class="qs-val" id="languageLabel">Otomatik</span>
+                    <i class="fa-solid fa-chevron-up chev"></i>
+                </button>
+                <div id="languageMenu" class="qs-menu" data-key="language">
+                    <div class="qs-opt" data-val="auto">Otomatik</div>
+                    <div class="qs-opt" data-val="tr">Türkçe</div>
+                    <div class="qs-opt" data-val="en">İngilizce</div>
+                    <div class="qs-opt" data-val="de">Almanca</div>
+                    <div class="qs-opt" data-val="es">İspanyolca</div>
+                    <div class="qs-opt" data-val="fr">Fransızca</div>
+                    <div class="qs-opt" data-val="it">İtalyanca</div>
+                    <div class="qs-opt" data-val="pt">Portekizce</div>
+                    <div class="qs-opt" data-val="ru">Rusça</div>
+                    <div class="qs-opt" data-val="ar">Arapça</div>
+                    <div class="qs-opt" data-val="az">Azerice</div>
+                    <div class="qs-opt" data-val="cs">Çekçe</div>
+                    <div class="qs-opt" data-val="da">Danca</div>
+                    <div class="qs-opt" data-val="nl">Felemenkçe</div>
+                    <div class="qs-opt" data-val="pl">Lehçe</div>
+                    <div class="qs-opt" data-val="hi">Hintçe</div>
+                    <div class="qs-opt" data-val="zh">Çince</div>
+                    <div class="qs-opt" data-val="ja">Japonca</div>
+                    <div class="qs-opt" data-val="ko">Korece</div>
+                </div>
+            </div>
+            <div class="qs-item qs-smart-item">
+                <p class="qs-label">Duygu tablosu</p>
+                <button type="button" class="qs-btn" data-menu="emotionsMenu" id="emotionsBtn">
+                    <span class="qs-val" id="emotionsLabel">Açık</span>
+                    <i class="fa-solid fa-chevron-up chev"></i>
+                </button>
+                <div id="emotionsMenu" class="qs-menu" data-key="emotions">
+                    <div class="qs-opt" data-val="1">Açık</div>
+                    <div class="qs-opt" data-val="0">Kapalı</div>
+                </div>
+            </div>
+            <div class="qs-item qs-smart-item">
+                <p class="qs-label">İletişim rehberi</p>
+                <button type="button" class="qs-btn" data-menu="guideMenu" id="guideBtn">
+                    <span class="qs-val" id="guideLabel">Açık</span>
+                    <i class="fa-solid fa-chevron-up chev"></i>
+                </button>
+                <div id="guideMenu" class="qs-menu" data-key="guide">
+                    <div class="qs-opt" data-val="1">Açık</div>
+                    <div class="qs-opt" data-val="0">Kapalı</div>
+                </div>
+            </div>
+            <div class="qs-item qs-smart-item">
+                <p class="qs-label">Olası tepkiler</p>
+                <button type="button" class="qs-btn" data-menu="reactionsMenu" id="reactionsBtn">
+                    <span class="qs-val" id="reactionsLabel">Açık</span>
+                    <i class="fa-solid fa-chevron-up chev"></i>
+                </button>
+                <div id="reactionsMenu" class="qs-menu" data-key="reactions">
+                    <div class="qs-opt" data-val="1">Açık</div>
+                    <div class="qs-opt" data-val="0">Kapalı</div>
+                </div>
+            </div>
+            <div class="qs-item qs-smart-item">
+                <p class="qs-label">&nbsp;</p>
+                <button type="button" id="smartBtn" class="smart-btn no-callout">
+                    <i class="fa-solid fa-wand-magic-sparkles" style="font-size:10px"></i>
+                    <span>Akıllı mod</span>
+                </button>
+            </div>
+        </div>
+        <p id="smartHint" class="hidden text-[10px] text-[#9aa0a6] -mt-1 px-1">Akıllı mod açık: yapay zeka karşı tarafı, amacı ve tonu sohbete bakarak kendisi tahmin eder.</p>
+
+    </main>
+
+    <script>
+        var LABELS = {
+            length: {"auto": "Otomatik", "short": "Kısa", "medium": "Orta", "long": "Uzun"},
+            emoji: {"auto": "Otomatik", "none": "Yok", "low": "Az", "high": "Çok"},
+            closeness: {"auto": "Otomatik", "coksamimi": "Çok samimi", "samimi": "Samimi", "normal": "Normal", "mesafeli": "Mesafeli", "resmi": "Resmi"},
+            gender: {"auto": "Otomatik", "female": "Kadın", "male": "Erkek"},
+            question: {"auto": "Otomatik", "ask": "Soru sorsun", "none": "Sormasın"},
+            reactions: {"1": "Açık", "0": "Kapalı"},
+            emotions: {"1": "Açık", "0": "Kapalı"},
+            guide: {"1": "Açık", "0": "Kapalı"},
+            style: {"all": "Hepsi", "auto": "Otomatik", "rahat": "Rahat", "esprili": "Esprili", "kisa": "Kısa", "havali": "Havalı", "flort": "Flört", "sicak": "Sıcak / Samimi", "romantik": "Romantik", "ciddi": "Ciddi / Olgun", "destek": "Destekleyici", "cesur": "Cesur / Net"},
+            count: {"auto": "Otomatik", "1": "1", "2": "2", "3": "3", "4": "4", "5": "5"},
+            relation: {"auto": "Otomatik", "friend": "Arkadaş", "partner": "Sevgili", "crush": "Hoşlandığım", "ex": "Eski sevgili", "family": "Aile", "work": "İş / Okul", "boss": "Patron / Hoca", "acquaintance": "Tanıdık", "stranger": "Yeni tanıştığım", "group": "Grup sohbeti"},
+            goal: {"auto": "Otomatik", "meet": "Tanışma", "continue": "Sohbeti sürdürme", "reopen": "Sohbeti yeniden açma", "flirt": "Flört etme", "date": "Buluşma", "makeup": "Barışma", "apology": "Özür", "complain": "Sitem / Hesap sorma", "miss": "Özlem belirtme", "support": "Destek olma", "thanks": "Teşekkür", "congrats": "Tebrik", "request": "Rica / Yardım isteme", "boundary": "Sınır koyma", "decline": "Reddetme", "close": "Kapatma"},
+            writing: {"auto": "Otomatik", "normal": "Normal", "formal": "Özenli", "abbr": "Kısaltmalı", "lower": "Küçük harf", "nopunct": "Noktasız", "stretch": "Uzatarak", "slang": "Günlük / Argo"},
+            humor: {"auto": "Otomatik", "none": "Yok", "light": "Hafif", "high": "Bol", "sarcasm": "İronik", "cute": "Tatlı"},
+            mood: {"auto": "Otomatik", "happy": "Neşeli", "calm": "Sakin", "romantic": "Romantik", "playful": "Oyuncu", "serious": "Ciddi", "hurt": "Kırgın", "firm": "Kararlı"},
+            situation: {"auto": "Otomatik", "new": "Yeni sohbet", "good": "Sohbet güzel gidiyor", "late": "Cevap gecikti", "ghost": "Cevapsız kaldım", "cold": "Sohbet soğudu", "fight": "Tartışma var", "mistake": "Hata bende"},
+            address: {"auto": "Otomatik", "sen": "Sen", "siz": "Siz"},
+            language: {"auto": "Otomatik", "tr": "Türkçe", "en": "İngilizce", "de": "Almanca", "es": "İspanyolca", "fr": "Fransızca", "it": "İtalyanca", "pt": "Portekizce", "ru": "Rusça", "ar": "Arapça", "az": "Azerice", "cs": "Çekçe", "da": "Danca", "nl": "Felemenkçe", "pl": "Lehçe", "hi": "Hintçe", "zh": "Çince", "ja": "Japonca", "ko": "Korece"}
+        };
+
+        function applyTheme() {
+            var dark = localStorage.getItem('nextmove-theme') === 'dark';
+            document.body.classList.toggle('dark', dark);
+            var back = document.getElementById('backBtn');
+        }
+        applyTheme();
+
+        document.getElementById('backBtn').onclick = function() {
+            location.href = 'NextMove.html';
+        };
+
+        function setSelectUI(key, val) {
+            var map = { length: 'lengthLabel', emoji: 'emojiLabel', closeness: 'closenessLabel', gender: 'genderLabel', question: 'questionLabel', reactions: 'reactionsLabel', emotions: 'emotionsLabel', guide: 'guideLabel', style: 'styleLabel', count: 'countLabel', relation: 'relationLabel', goal: 'goalLabel', writing: 'writingLabel', humor: 'humorLabel', mood: 'moodLabel', situation: 'situationLabel', address: 'addressLabel', language: 'languageLabel' };
+            var labelEl = document.getElementById(map[key]);
+            if (labelEl) labelEl.textContent = (LABELS[key] && LABELS[key][val]) || val;
+            var menu = document.querySelector('.qs-menu[data-key="' + key + '"]');
+            if (!menu) return;
+            menu.querySelectorAll('.qs-opt').forEach(function(opt) {
+                opt.classList.toggle('selected', opt.getAttribute('data-val') === val);
+            });
+        }
+        function initQuickSettings() {
+            setSelectUI('style', localStorage.getItem('nextmove-style') || 'all');
+            setSelectUI('length', localStorage.getItem('nextmove-length') || 'medium');
+            setSelectUI('emoji', localStorage.getItem('nextmove-emoji') || 'low');
+            setSelectUI('closeness', localStorage.getItem('nextmove-closeness') || 'normal');
+            setSelectUI('gender', localStorage.getItem('nextmove-gender') || 'auto');
+            setSelectUI('relation', localStorage.getItem('nextmove-relation') || 'auto');
+            setSelectUI('goal', localStorage.getItem('nextmove-goal') || 'auto');
+            setSelectUI('humor', localStorage.getItem('nextmove-humor') || 'auto');
+            setSelectUI('writing', localStorage.getItem('nextmove-writing') || 'normal');
+            setSelectUI('question', localStorage.getItem('nextmove-question') || 'auto');
+            setSelectUI('count', localStorage.getItem('nextmove-count') || '4');
+            setSelectUI('mood', localStorage.getItem('nextmove-mood') || 'auto');
+            setSelectUI('situation', localStorage.getItem('nextmove-situation') || 'auto');
+            setSelectUI('address', localStorage.getItem('nextmove-address') || 'auto');
+            setSelectUI('language', localStorage.getItem('nextmove-language') || 'auto');
+            setSelectUI('reactions', localStorage.getItem('nextmove-reactions') === '0' ? '0' : '1');
+            setSelectUI('emotions', localStorage.getItem('nextmove-emotions') === '0' ? '0' : '1');
+            setSelectUI('guide', localStorage.getItem('nextmove-guide') === '0' ? '0' : '1');
+        }
+        initQuickSettings();
+
+        function closeMenus() {
+            document.querySelectorAll('.qs-menu').forEach(function(m) { m.classList.remove('open'); });
+            document.querySelectorAll('.qs-btn').forEach(function(b) { b.classList.remove('open'); });
+        }
+        document.querySelectorAll('.qs-btn').forEach(function(btn) {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                var menu = document.getElementById(btn.getAttribute('data-menu'));
+                var wasOpen = menu.classList.contains('open');
+                closeMenus();
+                if (!wasOpen) {
+                    menu.classList.add('open');
+                    btn.classList.add('open');
+                    var sel = menu.querySelector('.qs-opt.selected');
+                    if (sel) menu.scrollTop = Math.max(0, sel.offsetTop - 60);
+                }
+            });
+        });
+        document.querySelectorAll('.qs-opt').forEach(function(opt) {
+            opt.addEventListener('click', function(e) {
+                e.stopPropagation();
+                var menu = opt.closest('.qs-menu');
+                var key = menu.getAttribute('data-key');
+                var val = opt.getAttribute('data-val');
+                localStorage.setItem('nextmove-' + key, val);
+                setSelectUI(key, val);
+                closeMenus();
+            });
+        });
+        document.addEventListener('click', closeMenus);
+
+        function applySmartUI() {
+            var on = localStorage.getItem('nextmove-smart') === '1';
+            document.querySelector('.qs-grid').classList.toggle('smart', on);
+            document.getElementById('smartBtn').classList.toggle('on', on);
+            document.getElementById('smartHint').classList.toggle('hidden', !on);
+            if (on) closeMenus();
+        }
+        document.getElementById('smartBtn').addEventListener('click', function(e) {
+            e.stopPropagation();
+            localStorage.setItem('nextmove-smart', localStorage.getItem('nextmove-smart') === '1' ? '0' : '1');
+            applySmartUI();
+        });
+        applySmartUI();
+    </script>
+<script src="kayit.js"></script>
+</body>
+</html>

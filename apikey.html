@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<!-- nm-flash-fix -->
+<script>(function(){try{var h=document.documentElement,m=localStorage.getItem('nextmove-theme-mode')||localStorage.getItem('nextmove-theme')||'system';var d=m==='dark'||(m==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);h.classList.add('nm-boot');if(d){h.classList.add('nm-dark');new MutationObserver(function(x,o){if(document.body){document.body.classList.add('dark');o.disconnect();}}).observe(h,{childList:true});}window.addEventListener('load',function(){requestAnimationFrame(function(){requestAnimationFrame(function(){h.classList.remove('nm-boot','nm-dark');});});});setTimeout(function(){h.classList.remove('nm-boot','nm-dark');},4000);}catch(e){}})();</script>
+<style>html.nm-dark{background:#121212;color-scheme:dark}html.nm-dark body{background:#121212!important;color:#e8eaed}html.nm-dark [class*="bg-[#f0f1f3]"],html.nm-dark [class*="bg-[#e8eaed]"],html.nm-dark .back,html.nm-dark .circle-btn,html.nm-dark #backBtn,html.nm-dark .settings-btn{background-color:#2c2c2e!important;color:#e8eaed!important}html.nm-dark .bg-white{background-color:#2c2c2e!important}html.nm-boot *,html.nm-boot *::before,html.nm-boot *::after{transition:none!important}</style>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob: https://generativelanguage.googleapis.com; object-src 'none'; base-uri 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>API Key - NextMove</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            margin: 0; padding: 0; background: #ffffff; color: #1a1a1a; min-height: 100vh;
+            -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none;
+            transition: background 0.25s, color 0.25s;
+        }
+        body.dark { background: #121212; color: #e8eaed; }
+        input { user-select: text; -webkit-user-select: text; }
+        .header-fixed { position: sticky; top: 0; z-index: 40; background: #ffffff; transition: background 0.25s; }
+        body.dark .header-fixed { background: #121212; }
+        .circle-btn {
+            width: 44px; height: 44px; border-radius: 50%; border: none; background: #f0f1f3; color: #5f6368;
+            display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+        }
+        .circle-btn:active { opacity: 0.8; }
+        body.dark .circle-btn { background: #2c2c2e; color: #e8eaed; }
+        .card { background: #f5f6f8; border-radius: 20px; }
+        body.dark .card { background: #1e1e1e; }
+        .section-label {
+            font-size: 11px; font-weight: 600; color: #9aa0a6;
+            text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; padding-left: 4px;
+        }
+        .ptile {
+            position: relative; padding: 11px 6px; border-radius: 12px; background: #f5f6f8;
+            border: 1.5px solid transparent; font-size: 12.5px; font-weight: 600; color: #3b3b3b;
+            text-align: center; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            transition: opacity 0.22s ease, background 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+        }
+        body.dark .ptile { background: #1e1e1e; color: #e8eaed; }
+        .ptile:active { opacity: 0.85; }
+        .ptile.sel { border-color: #3b82f6; background: rgba(59,130,246,0.1); color: #3b82f6; }
+        body.dark .ptile.sel { background: rgba(59,130,246,0.2); }
+        .ptile.dim { opacity: 0.35; }
+        .ptile.has-key::after {
+            content: ''; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px;
+            border-radius: 50%; background: #22c55e;
+        }
+        .field { transition: opacity 0.2s; }
+        .field.locked { opacity: 0.4; pointer-events: none; }
+        .key-wrap { position: relative; }
+        .key-input {
+            width: 100%; border: none; outline: none; background: #f5f6f8;
+            border-radius: 9999px; padding: 13px 46px 13px 16px; font-size: 15px; font-weight: 500; color: #1a1a1a;
+        }
+        body.dark .key-input { background: #1e1e1e; color: #e8eaed; }
+        .eye-btn {
+            position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+            width: 36px; height: 36px; border-radius: 50%; border: none; background: transparent;
+            color: #9aa0a6; cursor: pointer;
+        }
+        .save-btn {
+            background: #3b82f6; color: #fff; border: none; border-radius: 9999px;
+            padding: 9px 22px; font-size: 13px; font-weight: 600; cursor: pointer; transition: opacity 0.2s;
+        }
+        .save-btn:active { opacity: 0.85; }
+        .save-btn:disabled { opacity: 0.35; pointer-events: none; }
+        .del-btn {
+            background: transparent; border: none; color: #ef4444; font-size: 13px; font-weight: 600;
+            padding: 9px 12px; cursor: pointer;
+        }
+        .toggle {
+            width: 48px; height: 28px; border-radius: 9999px; background: #c5c9d1;
+            position: relative; transition: background 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+            flex-shrink: 0; cursor: pointer;
+        }
+        .toggle.on { background: #3b82f6; }
+        body.dark .toggle { background: #48484a; }
+        body.dark .toggle.on { background: #3b82f6; }
+        .toggle::after {
+            content: ''; position: absolute; width: 22px; height: 22px; border-radius: 50%;
+            background: #fff; top: 3px; left: 3px;
+            transition: transform 0.32s cubic-bezier(0.34, 1.45, 0.64, 1), width 0.18s ease;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.22);
+        }
+        .toggle:active::after { width: 25px; }
+        .toggle.on:active::after { transform: translateX(17px); }
+        .toggle.on::after { transform: translateX(20px); }
+
+        .urow {
+            background: #f5f6f8; border-radius: 16px; padding: 11px 14px;
+            transition: opacity 0.25s ease, background 0.25s ease;
+        }
+        body.dark .urow { background: #1e1e1e; }
+        .urow.off { opacity: 0.42; }
+        .urow.off .toggle, .urow.off .role-arrow-btn { pointer-events: none; }
+
+        .role-arrow-btn {
+            width: 32px; height: 32px; border-radius: 50%; border: none;
+            background: rgba(59,130,246,0.12); color: #3b82f6;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: background 0.2s ease, opacity 0.2s ease;
+        }
+        body.dark .role-arrow-btn { background: rgba(59,130,246,0.2); color: #60a5fa; }
+        .role-arrow-btn:active { opacity: 0.75; }
+        .role-arrow-btn i {
+            font-size: 11px;
+            transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+        }
+        .role-arrow-btn.open i { transform: rotate(180deg); }
+
+        .role-drawer {
+            display: grid; grid-template-rows: 0fr; opacity: 0;
+            transition: grid-template-rows 0.28s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.22s ease, margin-top 0.28s ease;
+            margin-top: 0;
+        }
+        .role-drawer.open {
+            grid-template-rows: 1fr; opacity: 1; margin-top: 10px;
+        }
+        .role-drawer-inner {
+            overflow: hidden; min-height: 0;
+        }
+        .role-opts {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+            padding-top: 8px; border-top: 1px solid rgba(0,0,0,0.06);
+        }
+        body.dark .role-opts { border-top-color: rgba(255,255,255,0.08); }
+        .ropt {
+            border: 1.5px solid transparent; border-radius: 10px; padding: 7px 6px;
+            font-size: 12px; font-weight: 600; text-align: center; cursor: pointer;
+            background: #ffffff; color: #3b3b3b;
+            transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+        }
+        body.dark .ropt { background: #2c2c2e; color: #e8eaed; }
+        .ropt.sel {
+            border-color: #3b82f6; background: rgba(59,130,246,0.12); color: #3b82f6;
+        }
+        body.dark .ropt.sel { background: rgba(59,130,246,0.24); color: #93c5fd; }
+        .ropt.unsupported {
+            opacity: 0.35; pointer-events: none; cursor: default;
+        }
+
+        .used-wrap {
+            display: grid; grid-template-rows: 0fr; opacity: 0;
+            transition: grid-template-rows 0.32s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.25s ease;
+        }
+        .used-wrap.open {
+            grid-template-rows: 1fr; opacity: 1;
+        }
+        .used-wrap-inner { overflow: hidden; min-height: 0; }
+
+        .note { display: flex; gap: 10px; font-size: 12.5px; line-height: 1.5; color: #5f6368; }
+        body.dark .note { color: #b0b4ba; }
+        .note i { color: #9aa0a6; margin-top: 3px; font-size: 11px; width: 14px; text-align: center; flex-shrink: 0; }
+
+        #toast {
+            position: fixed; top: 16px; left: 16px; right: 16px; margin: 0 auto; max-width: 384px;
+            transform: translateY(-120%); opacity: 0; pointer-events: none;
+            transition: transform 0.3s, opacity 0.3s; z-index: 60;
+            padding: 12px 16px; border-radius: 16px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.15);
+            display: flex; align-items: center; gap: 10px;
+            font-size: 14px; font-weight: 500; color: #fff; background: #22c55e;
+        }
+        #toast.err { background: #ef4444; }
+        #toast.show { opacity: 1; transform: translateY(0); }
+
+        .ktable { width: 100%; border-collapse: collapse; }
+        .ktable th { font-size: 11px; font-weight: 600; color: #9aa0a6; text-transform: uppercase; letter-spacing: 0.04em; text-align: left; padding: 0 6px 8px; }
+        .ktable td { padding: 9px 6px; border-top: 1px solid rgba(0,0,0,0.06); font-size: 13px; vertical-align: middle; }
+        body.dark .ktable td { border-top-color: rgba(255,255,255,0.08); }
+        .ktable td.kname { font-weight: 600; white-space: nowrap; }
+        .ktable a { color: #3b82f6; text-decoration: none; word-break: break-all; font-size: 12px; user-select: text; }
+        .ktable .nolink { color: #9aa0a6; font-size: 12px; }
+        .copy-btn { width: 34px; height: 34px; border-radius: 50%; border: none; background: rgba(59,130,246,0.12); color: #3b82f6; cursor: pointer; display: flex; align-items: center; justify-content: center; margin-left: auto; }
+        .copy-btn:active { opacity: 0.7; }
+        .copy-btn:disabled { opacity: 0.3; cursor: default; }
+        .mtile { padding: 12px 10px; border-radius: 12px; background: #f5f6f8; border: 1.5px solid transparent; cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
+        body.dark .mtile { background: #1e1e1e; }
+        .mtile:active { opacity: .85; }
+        .mtile.sel { border-color: #3b82f6; background: rgba(59,130,246,0.1); }
+        body.dark .mtile.sel { background: rgba(59,130,246,0.2); }
+        .mtile .mt { font-size: 13px; font-weight: 600; color: #3b3b3b; }
+        body.dark .mtile .mt { color: #e8eaed; }
+        .mtile.sel .mt { color: #3b82f6; }
+        .mtile .ms { font-size: 11px; color: #9aa0a6; margin-top: 2px; }
+
+
+        .tl-wrap { padding: 4px 2px 0; }
+        .tl-range { --p: 1; -webkit-appearance: none; appearance: none; width: 100%; height: 8px; border-radius: 9999px; outline: none; margin: 18px 0 12px; cursor: pointer; touch-action: pan-y;
+            background: linear-gradient(to right, #3b82f6 0, #3b82f6 calc(10px + (100% - 20px) * var(--p)), rgba(128,128,128,0.28) calc(10px + (100% - 20px) * var(--p)), rgba(128,128,128,0.28) 100%); }
+        .tl-range::-webkit-slider-runnable-track { height: 8px; background: transparent; border-radius: 9999px; }
+        .tl-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; margin-top: -6px; border-radius: 50%; background: #3b82f6; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.3); transform: scale(1); transition: transform .18s cubic-bezier(.34,1.45,.64,1), box-shadow .18s ease; }
+        .tl-range:active::-webkit-slider-thumb, .tl-range.touch::-webkit-slider-thumb { transform: scale(1.5); box-shadow: 0 2px 8px rgba(59,130,246,.45); }
+        .tl-range::-moz-range-track { height: 8px; background: transparent; border-radius: 9999px; }
+        .tl-range::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #3b82f6; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.3); transition: transform .18s ease; }
+        .tl-range:active::-moz-range-thumb, .tl-range.touch::-moz-range-thumb { transform: scale(1.5); }
+        body.dark .tl-range::-webkit-slider-thumb { border-color: #1e1e1e; }
+        body.dark .tl-range::-moz-range-thumb { border-color: #1e1e1e; }
+        .tl-labels { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: #9aa0a6; }
+        .tl-labels span { cursor: pointer; transition: color .2s; padding: 2px 4px; }
+        .tl-labels span.on { color: #3b82f6; }
+
+        .trow { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid rgba(0,0,0,0.06); }
+        body.dark .trow { border-top-color: rgba(255,255,255,0.08); }
+        .trow:first-child { border-top: none; }
+        .tdot { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; font-size: 11px; background: #c5c9d1; }
+        .tdot.ok { background: #22c55e; }
+        .tdot.bad { background: #ef4444; }
+        .tdot.wait { background: transparent; border: 2px solid #c5c9d1; border-top-color: #3b82f6; animation: tspin .8s linear infinite; }
+        @keyframes tspin { to { transform: rotate(360deg); } }
+        .tname { font-size: 13px; font-weight: 600; }
+        .tsub { font-size: 11.5px; color: #9aa0a6; margin-top: 1px; word-break: break-word; }
+        .test-btn { background: #3b82f6; color: #fff; border: none; border-radius: 9999px; padding: 9px 22px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .test-btn:active { opacity: .85; }
+        .test-btn:disabled { opacity: .45; pointer-events: none; }
+    </style>
+<script src="gorunum.js"></script>
+<style>@media (pointer:coarse){input,textarea,select{font-size:16px!important}}</style>
+<link rel="stylesheet" href="tailwind.css">
+<style>html,body{touch-action:pan-x pan-y}</style>
+<script>document.addEventListener("gesturestart",function(e){e.preventDefault()},{passive:false});</script>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <header class="header-fixed w-full px-4 pt-4 pb-3 flex items-center">
+        <button aria-label="Geri" type="button" id="backBtn" class="circle-btn" title="Geri">
+            <svg class="nm-back-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <span class="flex-1 text-left text-[18px] font-semibold ml-3">API Key</span>
+    </header>
+
+    <main class="w-full max-w-lg mx-auto px-4 pb-12 flex flex-col gap-6 pt-2">
+        <p role="note" style="font-size:13px;line-height:1.5;padding:12px 14px;border:1px solid #f59e0b;border-radius:14px"><strong>18 yaş sınırı:</strong> Gemini API key yalnızca 18 yaşını doldurmuş kişilerce kullanılabilir. 18 yaşından küçüksen key ekleme.</p>
+
+        <div>
+            <p class="section-label" lang="en">Gemini API Key</p>
+            <div class="key-wrap">
+                <input type="password" id="keyInput" class="key-input" placeholder="AIza..." autocomplete="off" autocapitalize="off" spellcheck="false">
+                <button type="button" class="eye-btn" id="eyeBtn" title="Göster / gizle"><i class="fa-solid fa-eye text-sm"></i></button>
+            </div>
+            <div class="flex items-center justify-between mt-3">
+                <button type="button" id="delBtn" class="del-btn" style="visibility:hidden">Key'i sil</button>
+                <button type="button" id="saveBtn" class="save-btn">Kaydet</button>
+            </div>
+        </div>
+
+        <div>
+            <p class="section-label">Model</p>
+            <div id="modelGrid" class="grid grid-cols-2 gap-2"></div>
+            <p id="modelHint" class="text-xs text-[#9aa0a6] mt-2 px-1"></p>
+        </div>
+
+        <div class="card px-4 py-4 flex flex-col gap-1">
+            <div class="flex items-center justify-between gap-3">
+                <p class="text-[13px] font-semibold">Düşünme seviyesi</p>
+            </div>
+            <div class="tl-wrap">
+                <input type="range" id="tlRange" class="tl-range" min="0" max="100" step="1" value="100">
+                <div class="tl-labels" id="tlLabels"><span>Düşük</span><span>Orta</span><span>Yüksek</span></div>
+            </div>
+            <p id="tlHint" class="text-xs text-[#9aa0a6] mt-2"></p>
+        </div>
+
+        <div class="card px-4 py-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-3">
+                <p class="text-[13px] font-semibold">Key ve model testi</p>
+                <button type="button" id="testBtn" class="test-btn">Test et</button>
+            </div>
+            <div id="testList"></div>
+            <p id="testHint" class="text-xs text-[#9aa0a6]">Key'ini ve her modeli küçük bir istekle dener. Yeşil tik çalışıyor, kırmızı çarpı çalışmıyor demek. Test çok az kota harcar.</p>
+        </div>
+
+        <div class="card px-4 py-4 flex flex-col gap-3">
+            <p class="text-[13px] font-semibold">Gemini API key nereden alınır?</p>
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="text-[13px] font-semibold">Gemini</span>
+                    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:#3b82f6;text-decoration:none;font-size:12.5px;white-space:nowrap;user-select:text">aistudio.google.com/apikey</a>
+                </div>
+                <button type="button" class="copy-btn" id="copyLinkBtn" data-link="https://aistudio.google.com/apikey" title="Linki kopyala" style="margin-left:0"><i class="fa-regular fa-copy text-sm"></i></button>
+            </div>
+        </div>
+
+        <div class="card px-4 py-4 flex flex-col gap-3">
+            <p class="text-[13px] font-semibold">Kullanım sınırları nereden görülür?</p>
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="text-[13px] font-semibold">Limitler</span>
+                    <a href="https://ai.google.dev/gemini-api/docs/rate-limits" target="_blank" rel="noopener" style="color:#3b82f6;text-decoration:none;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:text">ai.google.dev/…/rate-limits</a>
+                </div>
+                <button type="button" class="copy-btn" data-link="https://ai.google.dev/gemini-api/docs/rate-limits" title="Linki kopyala" style="margin-left:0"><i class="fa-regular fa-copy text-sm"></i></button>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="text-[13px] font-semibold">Kullanımım</span>
+                    <a href="https://aistudio.google.com/usage" target="_blank" rel="noopener" style="color:#3b82f6;text-decoration:none;font-size:12.5px;white-space:nowrap;user-select:text">aistudio.google.com/usage</a>
+                </div>
+                <button type="button" class="copy-btn" data-link="https://aistudio.google.com/usage" title="Linki kopyala" style="margin-left:0"><i class="fa-regular fa-copy text-sm"></i></button>
+            </div>
+            <p class="text-xs text-[#9aa0a6]">Limitler sayfası modellere göre dakikalık ve günlük sınırları gösterir. Kullanımım sayfasında kendi key'inin ne kadar kullanıldığını görürsün.</p>
+        </div>
+
+        <div class="card px-4 py-4 flex flex-col gap-3">
+            <p class="text-[13px] font-semibold">Bilmen gerekenler</p>
+            <div class="note"><i class="fa-solid fa-lock"></i><span>Key yalnızca bu cihazda, tarayıcında saklanır. İstekler doğrudan Google'a gider. Key'ini kimseyle paylaşma.</span></div>
+            <div class="note"><i class="fa-solid fa-coins"></i><span>Kullanım, key'in bağlı olduğu hesabın kotasından düşer. Ücretsiz kotanın günlük limiti olabilir.</span></div>
+            <div class="note"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Model "Otomatik" iken sistem key'ine uygun en hızlı ve çalışan modeli kendisi bulur. Bir model seçersen sadece o kullanılır; o model çalışmazsa hata gösterilir.</span></div>
+            <div class="note"><i class="fa-solid fa-triangle-exclamation"></i><span>"Bağlantı kurulamadı" hatası alırsan key'i kontrol et ya da başka bir model seç.</span></div>
+        </div>
+    </main>
+
+    <div id="toast"><i class="fa-solid fa-circle-check" id="toastIcon"></i><span id="toastMsg"></span></div>
+
+    <script>
+        var PRESET = [
+            { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash Lite' },
+            { id: 'gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash Lite' },
+            { id: 'gemini-helium', label: 'Gemini Helium' },
+            { id: 'gemini-3-flash-preview', label: 'Gemini 3 Flash Preview' }
+        ];
+        var LINK = 'https://aistudio.google.com/apikey';
+        var K_KEY = 'nextmove-key-gemini', K_MODEL = 'nextmove-model-gemini';
+
+        var keyInput = document.getElementById('keyInput');
+        var grid = document.getElementById('modelGrid');
+        var toastTimer = null;
+        var models = PRESET.slice();
+
+        function keyOf() { return (localStorage.getItem(K_KEY) || '').trim(); }
+        function selModel() { return localStorage.getItem(K_MODEL) || 'auto'; }
+        function toast(msg, isError) {
+            var t = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            document.getElementById('toastIcon').className = 'fa-solid ' + (isError ? 'fa-circle-exclamation' : 'fa-circle-check');
+            t.classList.toggle('err', !!isError); t.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function() { t.classList.remove('show'); }, 1800);
+        }
+        function applyTheme() { document.body.classList.toggle('dark', localStorage.getItem('nextmove-theme') === 'dark'); }
+
+        function renderModels() {
+            var cur = selModel();
+            if (cur !== 'auto' && !models.some(function(m) { return m.id === cur; })) { cur = 'auto'; localStorage.setItem(K_MODEL, 'auto'); }
+            var items = [{ id: 'auto', label: 'Otomatik', sub: 'En iyisini sistem bulur' }].concat(models.map(function(m) { return { id: m.id, label: m.label, sub: m.id }; }));
+            grid.innerHTML = '';
+            items.forEach(function(m) {
+                var d = document.createElement('div');
+                d.className = 'mtile' + (m.id === cur ? ' sel' : '');
+                d.innerHTML = '<p class="mt"></p><p class="ms"></p>';
+                d.querySelector('.mt').textContent = m.label;
+                d.querySelector('.ms').textContent = m.sub;
+                d.onclick = function() { localStorage.setItem(K_MODEL, m.id); renderModels(); toast(m.id === 'auto' ? 'Model: Otomatik' : 'Model: ' + m.label); };
+                grid.appendChild(d);
+            });
+            document.getElementById('modelHint').textContent = cur === 'auto' ? 'Otomatik: çalışan en uygun model kullanılır.' : 'Sadece seçtiğin model kullanılır.';
+        }
+        function renderKey() {
+            keyInput.value = keyOf();
+            document.getElementById('delBtn').style.visibility = keyOf() ? 'visible' : 'hidden';
+        }
+
+        applyTheme();
+        renderKey();
+        renderModels();
+
+        document.getElementById('eyeBtn').onclick = function() {
+            var show = keyInput.type === 'password';
+            keyInput.type = show ? 'text' : 'password';
+            this.innerHTML = '<i class="fa-solid ' + (show ? 'fa-eye-slash' : 'fa-eye') + ' text-sm"></i>';
+        };
+        document.getElementById('saveBtn').onclick = function() {
+            var k = keyInput.value.trim();
+            if (!k) { toast('Key boş olamaz', true); return; }
+            localStorage.setItem('nextmove-provider', 'gemini');
+            localStorage.setItem(K_KEY, k);
+            localStorage.removeItem('nextmove-auto-v-gemini');
+            localStorage.removeItem('nextmove-auto-t-gemini');
+            renderKey();
+            toast('Kaydedildi');
+            };
+        document.getElementById('delBtn').onclick = function() {
+            localStorage.removeItem(K_KEY);
+            localStorage.removeItem(K_MODEL);
+            localStorage.removeItem('nextmove-auto-v-gemini');
+            localStorage.removeItem('nextmove-auto-t-gemini');
+            renderKey(); renderModels();
+            toast('Key silindi');
+        };
+        function copyLink(text) {
+            function fb() {
+                var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.select();
+                try { document.execCommand('copy'); toast('Link kopyalandı'); } catch (e) { toast('Kopyalanamadı', true); }
+                document.body.removeChild(ta);
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function() { toast('Link kopyalandı'); }, fb);
+            else fb();
+        }
+        Array.prototype.forEach.call(document.querySelectorAll('.copy-btn[data-link]'), function(b) {
+            b.onclick = function() { copyLink(b.getAttribute('data-link')); };
+        });
+
+
+        var TL = [
+            { id: 'low', name: 'Düşük', hint: 'En hızlı yanıt. Kısa ve basit sohbetler için yeterli, analiz daha yüzeysel olabilir.' },
+            { id: 'medium', name: 'Orta', hint: 'Hız ile kalite dengesi. Çoğu sohbet için iyi bir seçim.' },
+            { id: 'high', name: 'Yüksek', hint: 'En derin analiz ve en isabetli yanıtlar. Biraz daha uzun sürer.' }
+        ];
+        var tlRange = document.getElementById('tlRange');
+        var tlAnim = null, tlIdx = 2;
+        function tlNearest(v) { return v < 25 ? 0 : (v < 75 ? 1 : 2); }
+        function tlPaint() {
+            tlRange.style.setProperty('--p', (parseFloat(tlRange.value) / 100).toFixed(4));
+            var i = tlNearest(parseFloat(tlRange.value));
+            document.getElementById('tlHint').textContent = TL[i].hint;
+            Array.prototype.forEach.call(document.getElementById('tlLabels').children, function(el, k) { el.className = k === i ? 'on' : ''; });
+        }
+        /* Sürgü bırakılınca en yakın seviyeye akıcı şekilde kayar (pat diye zıplamaz) */
+        function tlGlide(target, done) {
+            if (tlAnim) cancelAnimationFrame(tlAnim);
+            var from = parseFloat(tlRange.value), t0 = null, dur = Math.min(320, 90 + Math.abs(target - from) * 4);
+            if (Math.abs(target - from) < 0.5) { tlRange.value = target; tlPaint(); if (done) done(); return; }
+            function step(ts) {
+                if (t0 === null) t0 = ts;
+                var k = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+                tlRange.value = from + (target - from) * e;
+                tlPaint();
+                if (k < 1) tlAnim = requestAnimationFrame(step);
+                else { tlAnim = null; if (done) done(); }
+            }
+            tlAnim = requestAnimationFrame(step);
+        }
+        function tlCommit(i) {
+            tlIdx = i;
+            localStorage.setItem('nextmove-think', TL[i].id);
+            tlGlide(i * 50, function() { toast('Düşünme: ' + TL[i].name); });
+        }
+        (function() {
+            var cur = localStorage.getItem('nextmove-think');
+            var idx = TL.map(function(x) { return x.id; }).indexOf(cur);
+            tlIdx = idx > -1 ? idx : 2;
+            tlRange.value = tlIdx * 50;
+            tlPaint();
+        })();
+        ['pointerdown', 'touchstart', 'mousedown'].forEach(function(ev) { tlRange.addEventListener(ev, function() { tlRange.classList.add('touch'); }, { passive: true }); });
+        ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'mouseup', 'change', 'blur'].forEach(function(ev) { tlRange.addEventListener(ev, function() { tlRange.classList.remove('touch'); }, { passive: true }); });
+        tlRange.addEventListener('input', function() { if (tlAnim) { cancelAnimationFrame(tlAnim); tlAnim = null; } tlPaint(); });
+        tlRange.addEventListener('change', function() { tlCommit(tlNearest(parseFloat(tlRange.value))); });
+        Array.prototype.forEach.call(document.getElementById('tlLabels').children, function(el, k) { el.addEventListener('click', function() { tlCommit(k); }); });
+
+        function thinkingFor(model) {
+            if (/^gemini-2\.5-pro/.test(model)) return null;
+            if (/^gemini-2\.5/.test(model)) return { thinkingBudget: 0 };
+            if (/^gemini-3(\.\d+)?-flash-lite|^gemini-3-flash/.test(model)) return { thinkingLevel: 'minimal' }; /* test sadece hızlı ping, düşünme minimum */
+            return { thinkingLevel: 'low' };
+        }
+        function errText(status, msg) {
+            msg = String(msg || '');
+            if (status === 404 || /not found|no longer available|does not exist/i.test(msg)) return 'Model bulunamadı / kapatılmış';
+            if (status === 429) return 'Kota doldu veya çok sık istek';
+            if (status === 403) return 'Erişim yok (key bu modele yetkili değil)';
+            if (status === 400 && /api key|API_KEY/i.test(msg)) return 'Key geçersiz';
+            if (status === 401) return 'Key geçersiz';
+            if (status === 503 || status === 500) return 'Google tarafında yoğunluk';
+            return (msg.slice(0, 90) || ('HTTP ' + status));
+        }
+        async function probe(model, key, onTick) {
+            var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent';
+            var t0 = Date.now();
+            var timer = setInterval(function() { if (onTick) onTick(Math.round((Date.now() - t0) / 1000)); }, 1000);
+            async function send(cfg, ms) {
+                var ctrl = new AbortController(), tm = setTimeout(function() { ctrl.abort(); }, ms);
+                try {
+                    return await fetch(url, { method: 'POST', signal: ctrl.signal,
+                        headers: { 'Content-Type': 'application/json', 'X-goog-api-key': key },
+                        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'Sadece "ok" yaz.' }] }], generationConfig: cfg }) });
+                } finally { clearTimeout(tm); }
+            }
+            /* Sırayla denenen yapılandırmalar: önce düşünme ayarlı, sonra düşünme ayarsız, en son düşünme ayarsız + geniş token */
+            var tc = thinkingFor(model);
+            var attempts = [];
+            if (tc) attempts.push({ cfg: { maxOutputTokens: 256, thinkingConfig: tc }, ms: 30000 });
+            attempts.push({ cfg: { maxOutputTokens: 256 }, ms: 30000 });
+            var last = { ok: false, text: 'Bağlantı kurulamadı' };
+            try {
+                for (var i = 0; i < attempts.length; i++) {
+                    try {
+                        var r = await send(attempts[i].cfg, attempts[i].ms);
+                        var d = await r.json().catch(function() { return {}; });
+                        var secs = ((Date.now() - t0) / 1000).toFixed(1) + ' sn';
+                        if (r.ok) return { ok: true, text: 'Çalışıyor · ' + secs, ms: Date.now() - t0 };
+                        last = { ok: false, text: errText(r.status, d.error && d.error.message) };
+                        /* 400 (ayar uyumsuz), 429/500/503 (geçici) → sıradaki denemeye geç; 401/403/404 kesin hata */
+                        if (r.status === 401 || r.status === 403 || r.status === 404) return last;
+                        if (r.status === 429 || r.status === 500 || r.status === 503) await new Promise(function(res) { setTimeout(res, 1500); });
+                    } catch (e) {
+                        last = { ok: false, text: e && e.name === 'AbortError' ? 'Çok yavaş / yoğun (' + Math.round((Date.now() - t0) / 1000) + ' sn içinde yanıt gelmedi)' : 'Bağlantı kurulamadı' };
+                        break; /* zaman aşımı/ağ hatasında tekrar deneme yok */
+                    }
+                }
+                return last;
+            } finally { clearInterval(timer); }
+        }
+        function testRow(name, sub) {
+            var row = document.createElement('div'); row.className = 'trow';
+            row.innerHTML = '<div class="tdot wait"></div><div class="min-w-0"><p class="tname"></p><p class="tsub"></p></div>';
+            row.querySelector('.tname').textContent = name;
+            row.querySelector('.tsub').textContent = sub;
+            document.getElementById('testList').appendChild(row);
+            return {
+                tick: function(sec) { var d = row.querySelector('.tdot'); if (d.classList.contains('wait')) row.querySelector('.tsub').textContent = 'Deneniyor... ' + sec + ' sn'; },
+                set: function(res) {
+                    var dot = row.querySelector('.tdot');
+                    dot.className = 'tdot ' + (res.ok ? 'ok' : 'bad');
+                    dot.innerHTML = '<i class="fa-solid ' + (res.ok ? 'fa-check' : 'fa-xmark') + '"></i>';
+                    row.querySelector('.tsub').textContent = res.text;
+                }
+            };
+        }
+        document.getElementById('testBtn').onclick = async function() {
+            var btn = this, key = keyInput.value.trim() || keyOf();
+            if (!key) { toast('Önce key gir', true); return; }
+            btn.disabled = true; btn.textContent = 'Test ediliyor...';
+            document.getElementById('testList').innerHTML = '';
+            var keyRow = testRow('API key', 'Kontrol ediliyor...');
+            var rows = PRESET.map(function(m) { return { m: m, row: testRow(m.label, 'Deneniyor...') }; });
+            var keyP = (async function() {
+                try {
+                    var r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', { headers: { 'X-goog-api-key': key } });
+                    var d = await r.json().catch(function() { return {}; });
+                    keyRow.set(r.ok ? { ok: true, text: 'Key geçerli' } : { ok: false, text: errText(r.status, d.error && d.error.message) });
+                } catch (e) { keyRow.set({ ok: false, text: 'Bağlantı kurulamadı' }); }
+            })();
+            var best = null;
+            await Promise.all([keyP].concat(rows.map(function(x) { return probe(x.m.id, key, x.row.tick).then(function(res) { x.row.set(res); if (res.ok && (!best || res.ms < best.ms)) best = { id: x.m.id, ms: res.ms, vision: x.m.vision !== false }; }); })));
+            /* En hızlı çalışan modeli Otomatik mod önbelleğine yaz (NextMove açılışında boşa beklemeyi azaltır) */
+            if (best) {
+                try {
+                    localStorage.setItem('nextmove-auto-v-gemini', best.id);
+                    localStorage.setItem('nextmove-auto-t-gemini', best.id);
+                    toast('En hızlı: ' + best.id + ' (otomatik moda yazıldı)');
+                } catch (e) {}
+            }
+            btn.disabled = false; btn.textContent = 'Tekrar test et';
+        };
+        document.getElementById('backBtn').onclick = function() { location.href = 'ayarlar.html'; };
+    </script>
+<script src="kayit.js"></script>
+</body>
+</html>
